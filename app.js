@@ -19,20 +19,20 @@ const mine=(f,b)=>call(f,{p_id:me.id,...b});
 
 // ----- 今の状態 -----
 let S=null,view='',cur=null,fin=null,busy=false,form='',tid=0,plan=null,people=[];
-const fam=w=>w/180|0,kg=w=>(2+w%180/10).toFixed(1),size=w=>(fam(w)?`家族${fam(w)+1}ひき `:'')+kg(w)+'kg',step=()=>10*(fam(S.w)+1);
+const fam=w=>w/180|0,kg=w=>(2+w%180/10).toFixed(1),size=w=>(fam(w)?`家族${fam(w)+1}ひき `:'')+kg(w)+'kg',step=()=>fam(S.w)?18+2*fam(S.w):10;
 const towns=km=>km>=GOAL?TB.length-1:TB.findLastIndex(t=>t[1]<=km),gifts=m=>[...m.have,...GH.map((g,k)=>k).filter(k=>GH[k].t!=null&&m.km>0&&towns(m.km)>=GH[k].t)],on=m=>[m.head,m.face].filter(k=>k!=null);
 const setIds=i=>DAILY[i].map((_,j)=>`d${i+1}-${j}`),left=i=>setIds(i).filter(q=>!(q in S.ans)),nextSet=()=>{for(let i=DAILY.length-1;i>=0;i--)if(left(i).length)return i;return-1};
 const quiz=q=>{const m=/^d(\d+)-(\d+)$/.exec(q);return m?DAILY[m[1]-1]?.[m[2]]:STOCK[q.slice(1)]};
 
 // ----- はっちゃん -----
 const say=t=>{$('ft').textContent=t.replaceAll('にぃに',S?S.name:'にぃに')};
-const top=()=>{const w=S?S.w:0;$('kg').hidden=$('pt').hidden=$('rkb').hidden=!S;$('tv').hidden=!S||!fam(w);$('chg').hidden=!S;$('who').textContent=S?`${S.name}の記録：保存ずみ ✓`:'';if(S){$('kg').textContent=size(w);$('pt').textContent='🦴'+S.bone;$('pt').setAttribute('aria-label',`ほねポイント ${S.bone}。ごほうびを見る`)}};
+const top=()=>{const w=S?S.w:0;$('kg').hidden=$('pt').hidden=$('rkb').hidden=!S;$('tv').hidden=!S;$('chg').hidden=!S;$('who').textContent=S?`${S.name}の記録：保存ずみ ✓`:'';if(S){$('kg').textContent=size(w);$('pt').textContent='🦴'+S.bone;$('pt').setAttribute('aria-label',`ほねポイント ${S.bone}。ごほうびを見る`)}};
 const dog=e=>{top();const w=S?S.w:0,o=S?on(S):[],k=[e,w,o].join();if(k===form)return;form=k;$('me').innerHTML=fam(w)?`<div class="oya">${pup(179,e===2?0:e)}</div><div class="ko">${pup(w%180,e,o)}</div>`:pup(w,e,o)};
 const hop=()=>{const a=$('a');a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')};
 const show=(title,html)=>{dots.innerHTML=title?`<b>${title}</b>`:'';card.innerHTML=html};
 const go=(v,...a)=>{clearTimeout(tid);view=v;V[v](...a);hop();scrollTo(0,0)};
 const back='<button class="b go wide" data-go="home">問題にもどる</button>';
-const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pup(m.w%180,1,on(m))}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}${fam(m.w)?`　🛷${m.km}km`:''}</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
+const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pup(m.w%180,1,on(m))}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　🛷${m.km}km</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
 const pic=k=>GH[k].d?`<svg viewBox="-95 -130 190 210" aria-hidden="true">${k===5?'':'<path d="M0 -72C54 -72 82 -40 84 0 84 44 50 70 0 70 -50 70 -84 44 -84 0 -82 -40 -54 -72 0 -72Z" fill="#d5dee9"/>'}${GH[k].d}</svg>`:`<span>${GH[k].i}</span>`;
 
 const V={
@@ -69,20 +69,22 @@ end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY
  card.innerHTML=`<p class="grow">${Q.length?`${Q.length}問中${hit.length}問 当たり！<br>${t?`${esc(S.name)}が${t}つ教えてくれた！<br>`:''}`:''}${fam(w)?(w%180<4?'赤ちゃんがうまれたよ！<br>':'')+'赤ちゃん':'はっちゃん'}は、いま${kg(w)}kg</p>${S.done&&!cur?.okawari&&Q.length?`<p class="ask">${S.sk}日れんぞく！ ボーナス🦴+${Math.min(S.sk,5)}</p>`:''}
  ${i>=0?`<button class="b go wide" data-go="home">まだの${left(i).length}問をやる</button>`:Q.length?'<p class="ask">今日の分は、おしまい。また明日！</p>':''}
  <p class="ask">${n>0?`おかわりする？（あと${n}問）`:'おかわりは、また明日！'}</p>${n>0?`<div class="four">${KYOKA.map(k=>`<button class="b" data-x="${k}"${stock(k)==null?' disabled':''}>${k}</button>`).join('')}</div>`:''}
- <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button>${fam(w)?`<button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?news().map(e=>TB[e[1]][0]).join('・')+'に着いた！ 見る':'旅の地図（'+S.km+'km）'}</button>`:`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれて、犬ぞりの旅へ！</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
+ <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button><button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?news().map(e=>TB[e[1]][0]).join('・')+'に着いた！ 見る':'旅の地図（'+S.km+'km）'}</button>${fam(w)?'':`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれるよ</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
  ${Q.map(q=>quiz(q)).map(c=>`<div class="mini">${c.f(true)}<p><b>${c.t}</b></p></div>`).join('')}`},
 // ----- ごほうび -----
 shop(t){dog(1);say(t||(S.bone<3?'もっと当てて、ほねをためよう！':'わーい、なにくれるの？'));const H=gifts(S),o=on(S),b=k=>{const g=GH[k],h=H.includes(k),no=!h&&S.bone<g.p;return`<button class="b" data-g="${k}"${no?' disabled':''}>${pic(k)}<b>${g.n}</b><em>${h?(o.includes(k)?'はずす':'つける'):no?`あと🦴${g.p-S.bone}`:'🦴'+g.p}</em></button>`},L=f=>GH.map((_,k)=>k).filter(k=>!GH[k].s===f&&(GH[k].t==null||H.includes(k))).map(b).join('');
  show('ごほうび',`<p class="grow">ほねポイント 🦴${S.bone}</p><p class="ask">あげる・あそぶ</p><div class="gd">${L(true)}</div><p class="ask">身につける（ずっと使える）</p><div class="gd">${L(false)}</div><p class="n">当たり1つで🦴1。毎日つづけると、ボーナスがふえるよ（最大🦴5）</p>${back}`)},
 // ----- 犬ぞりで日本の旅。那覇に着くと、札幌から次の周 -----
 trip(){const N=news(),lap=S.km/GOAL|0,km=S.km%GOAL,i=towns(km),t=TB[i],n=TB[i+1],r=(km-t[1])/(n[1]-t[1]),x=t[2]+(n[2]-t[2])*r,y=t[3]+(n[3]-t[3])*r,P=A=>'M'+A.map(p=>p.join(' ')).join('L'),W=TB.map(b=>[b[2],b[3]]),D=Math.min(fam(S.w)+1,5),last=N.at(-1);
- const nm=(b,c)=>{const w=b[0].length*16+10,rt=b[2]>150;return`<rect x="${rt?b[2]+14:b[2]-w/2+(b[2]<40?14:0)}" y="${rt?b[3]-12:b[3]+(b[3]>380?-38:15)}" width="${w}" height="23" rx="7" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+T(rt?b[2]+14+w/2:b[2]+(b[2]<40?14:0),rt?b[3]+5:b[3]+(b[3]>380?-21:32),b[0],15,c)};
+ const pf=t=>{const p=PREF[t[6]];return p.startsWith(t[0])||t[0]==='札幌'||t[0]==='函館'?'':`（${p}）`},got=new Set(TB.slice(0,i+1).map(b=>b[6]));
+ // 名札：いまの街と次の街が重ならないように、北にいるほうを上、南にいるほうを下に出す
+ const nm=(b,px,py,up,c)=>{const w=b[0].length*16+10,X=Math.max(4,Math.min(334-w,px-w/2)),Y=up?py-39:py+16;return`<rect x="${X}" y="${Y}" width="${w}" height="23" rx="7" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+T(X+w/2,Y+17,b[0],15,c)},up=y<=n[3];
  dog(1);say(last?(last[1]===TB.length-1?'那覇まで来ちゃった！ にぃに、すごい！':TB[last[1]][5]!=null?`${INU[TB[last[1]][5]][0]}に会えたよ！ なかよし！`:`${TB[last[1]][0]}に着いた！ わーい！`):`つぎは${n[0]}！ はやく行こう！`);
  const box=(k,h,b)=>`<div class="ar">${TB[k][5]!=null?`<i>${inu(TB[k][5])}</i>`:''}<p><b>${h}</b>${b&&TB[k][5]!=null?`<br>${INU[TB[k][5]][0]}と友だちになった！`:''}<br>${TB[k][4]}</p></div>`;
- show('犬ぞりで日本の旅'+(lap?`（${lap+1}周目）`:''),`<div class="team">${Array.from({length:D},(_,k)=>`<i>${k===D-1?pup(S.w%180,1,on(S)):pup(179,1)}</i>`).join('')}<span>🛷</span></div>${N.length?N.slice(-3).map(e=>box(e[1],TB[e[1]][0]+'に着いた！',!e[0])).join(''):box(i,'いま：'+t[0]+(r>0?'の先':''),!lap&&!i)}${last&&last[1]===TB.length-1?`<p class="grow">日本の旅、${last[0]+1}周達成！<br>つぎは、また札幌から！</p>`:''}
- <p class="grow">次の${n[0]}まで、あと${n[1]-km}km（当たり${Math.ceil((n[1]-km)/step())}つ）</p>
- <svg class="map" viewBox="0 0 338 430" role="img" aria-label="日本地図。いま${t[0]}"><rect width="338" height="430" rx="16" fill="#bfe3f8"/><path d="${JP}" fill="#8fce8a" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/><path d="${P(W)}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/><path d="${P([...W.slice(0,i+1),[x,y]])}" fill="none" stroke="#e5321f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${TB.map((b,k)=>dot(b[2],b[3],k<=i?5:4,k<=i?'#ffd21f':'#fff',2.5)).join('')}${nm(n,K)}${nm(t,RD)}<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#e5321f" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="16" text-anchor="middle">🛷</text>${T(20,34,`${km}km`,24,K,'start')}${T(20,56,`ゴールまで ${GOAL-km}km`,14,K,'start')}</svg>
- <p class="ask">友だちになった日本犬</p><div class="fr">${INU.map((d,k)=>{const at=TB.findIndex(b=>b[5]===k),ok=lap||at<=i;return`<div class="${ok?'':'no'}">${ok?inu(k):'<span>？</span>'}<b>${ok?d[0]:TB[at][0]+'で'}</b></div>`}).join('')}</div><p class="n">日本犬は、この6種類。どれも国の天然記念物なんだ。</p><p class="n">当たり1つで、10km×犬の数（いまは${step()}km）進むよ</p>${back}`);
+ show('犬ぞりで日本の旅'+(lap?`（${lap+1}周目）`:''),`<div class="team">${Array.from({length:D},(_,k)=>`<i>${k===D-1?pup(S.w%180,1,on(S)):pup(179,1)}</i>`).join('')}<span>🛷</span></div>${N.length?N.slice(-3).map(e=>box(e[1],TB[e[1]][0]+pf(TB[e[1]])+'に着いた！',!e[0])).join(''):box(i,'いま：'+t[0]+pf(t)+(r>0?'の先':''),!lap&&!i)}${last&&last[1]===TB.length-1?`<p class="grow">日本の旅、${last[0]+1}周達成！<br>つぎは、また札幌から！</p>`:''}
+ <p class="grow">次の${n[0]}${pf(n)}まで、あと${n[1]-km}km（当たり${Math.ceil((n[1]-km)/step())}つ）</p>
+ <svg class="map" viewBox="0 0 338 376" role="img" aria-label="日本地図。いま${t[0]}"><rect width="338" height="376" rx="16" fill="#bfe3f8"/><rect x="238" y="250" width="92" height="88" rx="10" fill="none" stroke="#5b6f88" stroke-width="2" stroke-dasharray="5 4"/>${JP.map((d,k)=>`<path d="${d}" fill="${got.has(k)?'#ffd21f':'#fff'}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`).join('')}<path d="${P([...W.slice(0,i+1),[x,y]])}" fill="none" stroke="#e5321f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${TB.map((b,k)=>k===i+1?dot(b[2],b[3],5,'#4aa3e8',2.5):k<=i?dot(b[2],b[3],2,K,0):'').join('')}${nm(n,n[2],n[3]+(up?-6:6),!up,K)}${nm(t,x,y,up,RD)}<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#e5321f" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="16" text-anchor="middle">🛷</text>${T(16,34,`${km}km`,24,K,'start')}${T(16,56,`ゴールまで ${GOAL-km}km`,14,K,'start')}${T(16,82,`${got.size}／47`,20,RD,'start')}${T(16,100,'都道府県',14,RD,'start')}</svg>
+ <p class="ask">友だちになった日本犬</p><div class="fr">${INU.map((d,k)=>{const at=TB.findIndex(b=>b[5]===k),ok=lap||at<=i;return`<div class="${ok?'':'no'}">${ok?inu(k):'<span>？</span>'}<b>${ok?d[0]:TB[at][0]+'で'}</b></div>`}).join('')}</div><p class="n">日本犬は、この6種類。どれも国の天然記念物なんだ。</p><p class="n">当たり1つで${step()}km進むよ。${fam(S.w)?'犬が1ぴきふえると、2kmずつ速くなる。':'赤ちゃんがうまれると、20kmになる！'}きょりは、寄り道の分も入れているよ</p>${back}`);
  if(S.km>S.seen){const k=S.km;S.seen=k;once('seen',{p_id:me.id,p_km:k}).catch(()=>{})}},
 // ----- 家族ランキング -----
 async rank(){dog(1);say('だれが1位かな？');show('家族ランキング',`<p class="grow">よみこみ中…</p>`);const r=await call('family',{},false);if(view!=='rank')return;if(r.error)return go('stop','リンクが古いみたい。LINEの新しいリンクから開いてね');
