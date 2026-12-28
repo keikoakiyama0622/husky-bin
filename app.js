@@ -9,7 +9,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),sleep=t=>
 // ----- だれか -----
 let me={};try{me=JSON.parse(localStorage.getItem('husky-me'))||{}}catch{}
 const remember=()=>{try{localStorage.setItem('husky-me',JSON.stringify(me))}catch{}};
-{const m=/#f=([a-z0-9]{20,})/.exec(location.hash);if(m){if(m[1]!==me.t)me={t:m[1]};remember();history.replaceState(null,'',location.pathname)}}
+{const m=/[#?&]f=([a-z0-9]{20,})/.exec(location.search+location.hash);if(m){if(m[1]!==me.t)me={t:m[1]};remember();history.replaceState(null,'',location.pathname)}}
 
 // ----- 保存先とのやりとり -----
 const once=async(f,b)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),10000);try{const r=await fetch(API+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_token:me.t,...b}),signal:c.signal});if(!r.ok)throw Error(r.status);const x=await r.text();return x?JSON.parse(x):null}finally{clearTimeout(t)}};
