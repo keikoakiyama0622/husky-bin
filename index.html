@@ -88,6 +88,8 @@ function touch(){if(!me.n)return;const j=JSON.stringify(st);if(j===seen)return;s
 // 返事が届かなかった保存が、じつは外に届いていたとき（lg に自分の印がある）は、その時の数から数える。二重に足さない
 const merge=R=>{const hit=(me.q||[]).filter(x=>(R.lg||[]).includes(x.o)).pop();if(hit)me.b=hit.b;const L=st,o={...R,id:L.id,on:L.on||R.on},u=k=>[...new Set([...(R[k]||[]),...(L[k]||[])])];
  for(const k of NUM)if(R[k]!=null||L[k]!=null)o[k]=me.b?(R[k]||0)+Math.max(0,(L[k]||0)-(me.b[k]||0)):Math.max(R[k]||0,L[k]||0);
+ // rb＝記録が古い数に戻ってしまった人の、戻った時の当たり数。そのあと当てた分を、なおした数に足す（1回だけ）
+ if(R.rb!=null&&!me.b){const g=(L.w||0)-R.rb;if(g>0&&g<=100&&L.w<R.w){o.w=R.w+g;o.pe=(R.pe||0)+g;o.km=Math.min(GOAL,(R.km||0)+g*20);delete o.rb}}
  for(const k of['done','have'])o[k]=u(k);
  for(const k of['pick','re','why']){const A=R[k]||[],B=L[k]||[];o[k]=Array.from({length:Math.max(A.length,B.length)},(_,i)=>B[i]??A[i]??null)}
  if(R.ex||L.ex){const A=R.ex||{d:[],re:[]},B=L.ex||{d:[],re:[]},s=A.day===B.day;o.ex={...A,...B,d:[...new Set([...A.d,...B.d])],re:Array.from({length:Math.max(A.re.length,B.re.length)},(_,i)=>B.re[i]??A.re[i]??null),n:s?Math.max(A.n||0,B.n||0):(L.ex?B.n:A.n)||0}}
