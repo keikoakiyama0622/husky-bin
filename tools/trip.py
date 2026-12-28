@@ -12,8 +12,15 @@ pr=lambda lo,la:(ax*lo+bx+(228 if la<29 else 0),ay*m(la)+by+(-72 if la<29 else 2
 print('ずれ',{n:tuple(round(a-b,1) for a,b in zip(pr(c[n][3],c[n][2]),v)) for n,v in OLD.items()})
 def hv(a,b):
     p,q=math.radians(a[2]),math.radians(b[2]);x=math.sin((q-p)/2)**2+math.cos(p)*math.cos(q)*math.sin(math.radians(b[3]-a[3])/2)**2;return 12742*math.asin(math.sqrt(x))
-L=[hv(a,b) for a,b in zip(D,D[1:])];k=(10000-100*47)/sum(L);km=[0]
-for l in L:km.append(km[-1]+100+k*l)
+L=[hv(a,b) for a,b in zip(D,D[1:])];km=[0]
+# 最初の函館は150km。ほかは近さに合わせ、450kmを上限にして、全部で1万kmにする
+leg=lambda k:[150]+[min(450,100+k*l) for l in L[1:]]
+lo,hi=0,5
+for _ in range(60):
+    k=(lo+hi)/2
+    if sum(leg(k))<10000:lo=k
+    else:hi=k
+for l in leg(k):km.append(km[-1]+l)
 km=[round(x/10)*10 for x in km];km[-1]=10000
 print('直線',round(sum(L)),'倍',round(k,2),'区間',min(b-a for a,b in zip(km,km[1:])),max(b-a for a,b in zip(km,km[1:])))
 G=json.load(open(SP+'jp.geojson'))['features']

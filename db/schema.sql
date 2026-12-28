@@ -82,7 +82,7 @@ begin
  insert into hk.answer(member_id,qid,pick,ok,day) values(p_id,p_q,p_pick,p_ok,d) on conflict do nothing;
  get diagnostics c=row_count;
  if c=1 then
-  if p_ok then g:=1; step:=case when r.w<180 then 10 else 18+2*(r.w/180) end; end if;
+  if p_ok then g:=1; step:=case when r.w<180 then 5 else 9+r.w/180 end; end if;
   if p_q like 'd%' and cardinality(p_set) between 1 and 10 and p_q=any(p_set) and r.sd is distinct from d and not exists(select 1 from unnest(p_set) x where not exists(select 1 from hk.answer a where a.member_id=p_id and a.qid=x)) then
    r.sk:=case when r.sd=d-1 then r.sk+1 else 1 end; r.sd:=d; b:=least(r.sk,5);
   end if;
@@ -117,7 +117,7 @@ begin
  if f is null then return '{"error":"family"}'; end if;
  select * into r from hk.member where id=p_id and family_id=f for update;
  if not found then return '{"error":"gone"}'; end if;
- if p_face is null or p_k is not null and ((p_k=5)<>p_face or not coalesce(p_k=any(r.have) or r.km>=(array[500,3920,7490,10000])[p_k-7],false)) then return hk.state(p_id)||'{"no":true}'; end if;
+ if p_face is null or p_k is not null and ((p_k=5)<>p_face or not coalesce(p_k=any(r.have) or r.km>=(array[390,4020,7800,10000])[p_k-7],false)) then return hk.state(p_id)||'{"no":true}'; end if;
  update hk.member set head=case when p_face then head else p_k end,face=case when p_face then p_k else face end,updated_at=now() where id=p_id;
  return hk.state(p_id);
 end $$;
