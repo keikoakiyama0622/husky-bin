@@ -43,8 +43,6 @@ input{width:120px;height:54px;border:3px solid var(--k);border-radius:12px;backg
 .oya{transform:translateX(-24px) scale(.82);transform-origin:50% 94%}
 .ko{transform:translateX(30px) scale(.62);transform-origin:50% 94%}
 #dots b{font-size:15px;color:#c3240f}
-.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.four .b{padding:8px 2px;text-align:center}
 .ask{font-weight:900;margin-top:8px;text-align:center}
 .his{position:relative;background:#e3f1fd}
 .his:before{content:"🐾";position:absolute;left:50%;top:-16px;transform:translateX(-50%);font-size:18px;line-height:1}

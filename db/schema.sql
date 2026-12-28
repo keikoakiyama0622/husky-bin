@@ -78,7 +78,6 @@ begin
  if p_q is null or p_q !~ '^(d[0-9]{1,5}-[0-9]|x[0-9]{1,5})$' or p_pick is null or p_pick not between 0 and 2 or p_ok is null then return '{"error":"input"}'; end if;
  select * into r from hk.member where id=p_id and family_id=f for update;
  if not found then return '{"error":"gone"}'; end if;
- if p_q like 'x%' and not exists(select 1 from hk.answer where member_id=p_id and qid=p_q) and (select count(*) from hk.answer where member_id=p_id and day=d and qid like 'x%')>=3 then return hk.state(p_id)||'{"full":true}'; end if;
  insert into hk.answer(member_id,qid,pick,ok,day) values(p_id,p_q,p_pick,p_ok,d) on conflict do nothing;
  get diagnostics c=row_count;
  if c=1 then

@@ -6,7 +6,7 @@ await pick(b,1);eq('古いままのBで同じ問題 → 増えも減りもしな
 // 同時に押す
 await next(a);await Promise.all([a.tap('[data-p="1"]'),b.tap('[data-p="1"]')]);await a.waitForSelector('[data-r]');await b.waitForSelector('[data-r]');await a.waitForTimeout(500);await next(a);await next(b);const S=(await rpc('family',{})).list.find(m=>m.name===nm);eq('同時に押しても1回分（w=289+4）',[S.w,S.bone],[293,35]);
 // 電波が切れる
-a.c.mode='off';await a.tap('[data-x="国語"]');await a.waitForSelector('[data-p]');await a.tap('[data-p="0"]');await a.waitForSelector('#net:not([hidden])');await shot(a,'20電波なし');const w0=(await rpc('family',{})).list.find(m=>m.name===nm).w;a.c.mode='';await a.tap('#nb');await a.waitForSelector('[data-r],[data-w]');eq('つながったら続きから',await a.locator('#net').isHidden(),true);
+a.c.mode='off';await a.tap('[data-x]');await a.waitForSelector('[data-p]');await a.tap('[data-p="0"]');await a.waitForSelector('#net:not([hidden])');await shot(a,'20電波なし');const w0=(await rpc('family',{})).list.find(m=>m.name===nm).w;a.c.mode='';await a.tap('#nb');await a.waitForSelector('[data-r],[data-w]');eq('つながったら続きから',await a.locator('#net').isHidden(),true);
 if(await a.locator('[data-w]').count())await a.tap('[data-w="0"]');await a.tap('[data-r="0"]');await a.waitForTimeout(200);
 // 届いたのに返事だけ消える（ごほうび＝二重払いしやすい所）
 await a.tap('[data-go="shop"]');const p=+(await T(a,'#pt')).slice(2);a.c.mode='lost';await a.tap('[data-g="1"]');await a.waitForSelector('#net:not([hidden])');a.c.mode='';await a.tap('#nb');await a.waitForTimeout(1500);eq('おにくは1回分だけ引く',+(await T(a,'#pt')).slice(2),p-6);

@@ -3,7 +3,7 @@
 (()=>{
 const $=i=>document.getElementById(i),card=$('card'),dots=$('dots');
 const API='https://naxlzhrrdqqwtyciwxpm.supabase.co/rest/v1/rpc/hk_',KEY='sb_publishable_GRzSqf_fRmXExbKM3XQfZQ_Cwz08VkS'; // 公開してよい鍵。家族のリンクがないと読み書きできない
-const GOAL=TB.at(-1)[1],KYOKA=['国語','算数','理科','社会'];
+const GOAL=TB.at(-1)[1];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),sleep=t=>new Promise(r=>setTimeout(r,t));
 
 // ----- だれか -----
@@ -63,12 +63,12 @@ ans(){const x=quiz(cur.q),{r,why}=cur,p=r.pick,w=x.h[0],ok=p===x.a,wait=x.d&&why
  if(cur.set!=null)dots.innerHTML=setIds(cur.set).map(q=>`<i class="${q in S.ans?'x':''}"></i>`).join('');
  card.innerHTML=`<p class="sub">${ok?esc(S.name)+'、当たり！'+(r.gain?` +100g 🦴+1${r.step?` 🛷+${r.step}km`:''}`:''):'おしい！'}${r.new?'':'（もう答えた問題）'}</p><p class="q">${x.q}</p><div class="pic">${x.f(true)}</div><h2>${x.t}</h2>`+(wait?`<p class="ask">はっちゃんに教えてあげて</p><div class="why">${x.d[1].map((c,j)=>`<button class="b" data-w="${j}">${c}</button>`).join('')}</div>`:`<p class="e">${x.e}</p>${x.n?`<p class="n">${x.n}</p>`:''}<div class="two"><button class="b go" data-r="1">へぇ！</button><button class="b" data-r="0">知ってた</button></div>`)},
 // ----- 終わりの画面 -----
-end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY.length-1:null),n=3-S.n,Q=d==null?[]:setIds(d),hit=Q.filter(q=>S.ans[q]===quiz(q).a),t=hit.filter(q=>quiz(q).h[0]!==quiz(q).a).length,w=S.w,new_=S.km>S.seen;
- dog(1);say(cur?.okawari?(n>0?'おかわり、おいしかった！ もう1つ？':'おなかいっぱい！ はっちゃん、もうねる！'):!DAILY.length?'毎日の問題は、朝にとどくよ！':['はっちゃん、今日はもう疲れた。勉強やだ！','もう頭パンパン。はっちゃん、おやつがいい！','こんなにやったよ？ はっちゃん、もうねる！','勉強やだー。にぃに、雪であそぼう！','はっちゃん、えらい？ もう今日はおしまい！'][(d??0)%5]);
+end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY.length-1:null),n=rest().length,Q=d==null?[]:setIds(d),hit=Q.filter(q=>S.ans[q]===quiz(q).a),t=hit.filter(q=>quiz(q).h[0]!==quiz(q).a).length,w=S.w,new_=S.km>S.seen;
+ dog(1);say(cur?.okawari?(n>0?'おかわり、おいしかった！ もう1つ？':'ぜんぶ食べちゃった！ はっちゃん、びっくり！'):!DAILY.length?'毎日の問題は、朝にとどくよ！':['はっちゃん、今日はもう疲れた。勉強やだ！','もう頭パンパン。はっちゃん、おやつがいい！','こんなにやったよ？ はっちゃん、もうねる！','勉強やだー。にぃに、雪であそぼう！','はっちゃん、えらい？ もう今日はおしまい！'][(d??0)%5]);
  dots.innerHTML=Q.map(()=>'<i class="x"></i>').join('');
  card.innerHTML=`<p class="grow">${Q.length?`${Q.length}問中${hit.length}問 当たり！<br>${t?`${esc(S.name)}が${t}つ教えてくれた！<br>`:''}`:''}${fam(w)?(w%180<4?'赤ちゃんがうまれたよ！<br>':'')+'赤ちゃん':'はっちゃん'}は、いま${kg(w)}kg</p>${S.done&&!cur?.okawari&&Q.length?`<p class="ask">${S.sk}日れんぞく！ ボーナス🦴+${Math.min(S.sk,5)}</p>`:''}
  ${i>=0?`<button class="b go wide" data-go="home">まだの${left(i).length}問をやる</button>`:Q.length?'<p class="ask">今日の分は、おしまい。また明日！</p>':''}
- <p class="ask">${n>0?`おかわりする？（あと${n}問）`:'おかわりは、また明日！'}</p>${n>0?`<div class="four">${KYOKA.map(k=>`<button class="b" data-x="${k}"${stock(k)==null?' disabled':''}>${k}</button>`).join('')}</div>`:''}
+ ${n>0?`<button class="b go wide" data-x="1">おかわりする！</button><p class="n mid">科目は、出てからのお楽しみ（あと${n}問）</p>`:'<p class="ask">おかわりは、ぜんぶといたよ！ すごい！<br>新しい問題は、朝にとどくよ</p>'}
  <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button><button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?news().map(e=>TB[e[1]][0]).join('・')+'に着いた！ 見る':'旅の地図（'+S.km+'km）'}</button>${fam(w)?'':`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれるよ</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
  ${Q.map(q=>quiz(q)).map(c=>`<div class="mini">${c.f(true)}<p><b>${c.t}</b></p></div>`).join('')}`},
 // ----- ごほうび -----
@@ -92,7 +92,8 @@ async rank(){dog(1);say('だれが1位かな？');show('家族ランキング',`
  show('家族ランキング',`<p class="grow">今週の当たり</p><ol class="rk">${[...L].sort((a,b)=>b.week-a.week).map(m=>`<li class="${m.id===me.id?'mine':''}"><i>${md(no('week',m),m.week)}</i><b>${esc(m.name)}</b><span>${m.week}問</span></li>`).join('')}</ol><p class="n mid">月曜日に、0から始まるよ</p><p class="grow">みんなのはっちゃん</p>${[...L].sort((a,b)=>b.w-a.w).map(m=>face({...m,top:md(no('w',m),1)+' '})).join('')}${back}`)}
 };
 const news=()=>{const A=[];for(let l=S.seen/GOAL|0;l<=(S.km/GOAL|0);l++)TB.forEach((t,i)=>{const k=l*GOAL+t[1];if(i&&k>S.seen&&k<=S.km)A.push([l,i])});return A};
-const stock=k=>{const A=STOCK.map((c,i)=>i).filter(i=>STOCK[i].k===k&&!(`x${i}`in S.ans));return A.length?A[(S.id*7+Object.keys(S.ans).length*13)%A.length]:null};
+// おかわり：まだの問題から、科目もふくめてランダムに
+const rest=()=>STOCK.map((c,i)=>i).filter(i=>!(`x${i}`in S.ans)),stock=()=>{const A=rest(),k=[...new Set(A.map(i=>STOCK[i].k))],p=L=>L[Math.random()*L.length|0],s=p(k);return A.length?p(A.filter(i=>STOCK[i].k===s)):null};
 
 // ----- 押したとき -----
 const act={
@@ -109,10 +110,10 @@ const act={
   if(r.error){$('er').textContent='うまくいかなかった。もう一度やってみてね';return}
   me={t:me.t,id:r.id};remember();S=r;plan=null;go('home');say(`${S.name}、よろしくね！`)},
  p:async(p,b)=>{b.classList.add('on');card.classList.add('wait');const x=quiz(cur.q),r=await mine('answer',{p_q:cur.q,p_pick:+p,p_ok:+p===x.a,p_set:cur.set==null?null:setIds(cur.set)});
-  if(r.error)return lost(r);S=r;if(r.full){cur={okawari:1};return go('end')}cur.r=r;cur.why=null;go('ans')},
+  if(r.error)return lost(r);S=r;cur.r=r;cur.why=null;go('ans')},
  w:j=>{cur.why=+j;go('ans')},
  r:v=>{once('react',{p_id:me.id,p_q:cur.q,p_re:+v}).catch(()=>{});if(cur.set==null){cur={okawari:1};return go('end')}const L=left(cur.set);if(L.length){cur={q:L[0],set:cur.set};go('ask')}else{fin=cur.set;cur=null;go('end')}},
- x:k=>{const i=stock(k);if(i==null)return;cur={q:'x'+i,set:null};go('ask')},
+ x:()=>{const i=stock();if(i==null)return;cur={q:'x'+i,set:null};go('ask')},
  g:async k=>{k=+k;const g=GH[k],own=gifts(S).includes(k),y=scrollY;let r,t;
   if(own){const off=on(S).includes(k);r=await mine('wear',{p_face:g.s==='f',p_k:off?null:k});t=off?'ぬいじゃった！':'どう？ かっこいい？'}
   else{r=await mine('gift',{p_op:Math.random().toString(36).slice(2,12)+Date.now().toString(36),p_k:k});t=g.s?`${g.n}だ！ にあう？ ありがとう！`:g.v[Math.random()*g.v.length|0]}
