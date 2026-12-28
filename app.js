@@ -42,15 +42,15 @@ who(){S=null;dog(1);say('だれが、あそんでくれるの？');show('',`<p c
 sure(i){const m=people[i];say(`${m.name}なの？`);show('',`<p class="grow">この人でいい？</p>${face(m)}<button class="b go wide" data-yes="${i}">はい、${esc(m.name)}です</button><button class="lk" data-go="who">ちがう人をえらぶ</button>`)},
 // ----- はじめての1回だけ、自分で入れる -----
 start(){dog(1);say('はっちゃんのこと、教えて！');let o=null;try{o=JSON.parse(localStorage.getItem('bin-3'))}catch{}
- const p=plan||(o?.w!=null?{old:1,dogs:fam(o.w)+1,kg:kg(o.w),bone:Math.max(0,(o.pe||0)-(o.ps||0)),have:(o.have||[]).filter(k=>k>3&&k<8)}:{dogs:1,kg:'',bone:'',have:[]});plan=p;
+ const p=plan||(o?.w!=null?{old:1,min:o.w,dogs:fam(o.w)+1,kg:kg(o.w),bone:Math.max(0,(o.pe||0)-(o.ps||0)),have:(o.have||[]).filter(k=>k>3&&k<8)}:{dogs:1,kg:'',bone:'',have:[]});plan=p;
  show('最初の1回だけ',`${p.old?'<p class="hint">このスマホに残っていた数字を入れてあるよ。<b>ちがっていたら、直してね</b></p>':'<button class="lk" data-new="1">はじめて遊ぶ人は、ここを押してね</button>'}
  <label class="fl"><span>ニックネーム<small>本名は書かないでね</small></span><input id="i-n" maxlength="10" autocomplete="off" value="${esc(p.name||'')}" placeholder="例：にぃに"></label>
  <label class="fl"><span>犬の数</span><select id="i-d">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}"${n==p.dogs?' selected':''}>${n}ひき</option>`).join('')}</select></label>
- <label class="fl"><span><span id="l-k"></span><small>2.0〜19.9kg</small></span><input id="i-k" inputmode="decimal" autocomplete="off" value="${esc(p.kg)}" placeholder="例：12.9"></label>
+ <label class="fl"><span><span id="l-k"></span><small id="l-m"></small></span><input id="i-k" inputmode="decimal" autocomplete="off" value="${esc(p.kg)}" placeholder="例：12.9"></label>
  <label class="fl"><span>🦴の数</span><input id="i-b" inputmode="numeric" autocomplete="off" value="${esc(p.bone)}" placeholder="例：30"></label>
  <p class="ask">持っているものを、ぜんぶ押してね</p><div class="gd">${[4,5,6,7].map(k=>`<button class="b${p.have.includes(k)?' on':''}" data-item="${k}" aria-pressed="${p.have.includes(k)}">${pic(k)}<b>${GH[k].n}</b></button>`).join('')}</div>
  <p class="er" id="er" role="alert"></p><button class="b go wide" data-chk="1">つぎへ</button>${people.length?'<button class="lk" data-go="who">もどる</button>':''}`);
- const l=()=>$('l-k').textContent=$('i-d').value>1?'赤ちゃんの体重':'体重';l();$('i-d').onchange=l},
+ const l=()=>{$('l-k').textContent=$('i-d').value>1?'赤ちゃんの体重':'体重';$('l-m').textContent=(p.min&&fam(p.min)==$('i-d').value-1?kg(p.min):'2.0')+'〜19.9kg'};l();$('i-d').onchange=l},
 check(){say('これで合ってる？');const w=(plan.dogs-1)*180+plan.g;show('最初の1回だけ',`<p class="grow">これで始めていい？</p>${face({name:plan.name,w,bone:plan.bone,km:0,have:plan.have,head:plan.have.filter(k=>k!==5).at(-1),face:plan.have.includes(5)?5:null})}<p class="er" id="er" role="alert"></p><button class="b go wide" data-begin="${w}">これで始める</button><button class="lk" data-go="start">直す</button>`)},
 // ----- 問題 -----
 home(){const i=nextSet();if(i<0)return go('end');cur={q:left(i)[0],set:i};go('ask')},
@@ -104,7 +104,7 @@ const act={
  chk:()=>{const v=i=>$(i).value.normalize('NFKC').trim(),k=v('i-k').replace(/kg$/i,''),b=v('i-b'),er=t=>{$('er').textContent=t};Object.assign(plan,{name:v('i-n').slice(0,10),dogs:+$('i-d').value,kg:k,bone:b});
   if(!plan.name)return er('ニックネームを入れてね');if(people.some(m=>m.name===plan.name))return er(`「${plan.name}」は、もう使われているよ。自分なら「もどる」から選んでね`);
   if(!/^\d+(\.\d)?$/.test(k)||+k<2)return er('体重は、2.0から19.9までの数字で入れてね');if(+k>=20)return er('20kgになると、赤ちゃんがうまれるよ。犬の数を1ひきふやして、赤ちゃんの体重を入れてね');
-  if(!/^\d{1,4}$/.test(b))return er('🦴の数を、数字で入れてね');plan.g=Math.round((+k-2)*10);plan.bone=+b;go('check')},
+  if(!/^\d{1,4}$/.test(b))return er('🦴の数を、数字で入れてね');plan.g=Math.round((+k-2)*10);plan.bone=+b;if(plan.min&&(plan.dogs-1)*180+plan.g<plan.min)return er(`前の記録（${size(plan.min)}）より少なくはできないよ`);go('check')},
  begin:async w=>{const r=await call('start',{p_name:plan.name,p_w:+w,p_bone:plan.bone,p_have:plan.have});
   if(r.error==='taken'){const L=(await call('family')).list,m=L.find(x=>x.name===plan.name);people=L;$('er').textContent=`「${plan.name}」は、もう登録されているよ。「直す」→「もどる」から選んでね`;return}
   if(r.error){$('er').textContent='うまくいかなかった。もう一度やってみてね';return}
