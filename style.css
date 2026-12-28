@@ -125,3 +125,4 @@ input{width:120px;height:54px;border:3px solid var(--k);border-radius:12px;backg
 #net div{background:#fff;border:4px solid var(--k);border-radius:20px 6px;padding:22px;max-width:360px;text-align:center;font-weight:900}
 .fl>span{line-height:1.5}
 .wh small,.fl small{font-size:14px}
+.dg{margin-bottom:8px}.dg svg{width:64px;height:64px;overflow:visible}

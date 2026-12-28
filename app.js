@@ -18,21 +18,23 @@ const call=async(f,b={},saving=true)=>{for(;;){try{const r=await once(f,b);if(!$
 const mine=(f,b)=>call(f,{p_id:me.id,...b});
 
 // ----- 今の状態 -----
-let S=null,view='',cur=null,fin=null,busy=false,form='',tid=0,plan=null,people=[];
+let S=null,view='',cur=null,fin=null,busy=false,form='',tid=0,plan=null,people=[],pick=null;
 const fam=w=>w/180|0,kg=w=>(2+w%180/10).toFixed(1),size=w=>(fam(w)?`家族${fam(w)+1}ひき `:'')+kg(w)+'kg',step=()=>fam(S.w)?9+fam(S.w):5;
-const towns=km=>km>=GOAL?TB.length-1:TB.findLastIndex(t=>t[1]<=km),gifts=m=>[...m.have,...GH.map((g,k)=>k).filter(k=>GH[k].t!=null&&m.km>0&&towns(m.km)>=GH[k].t)],on=m=>[m.head,m.face].filter(k=>k!=null);
+const towns=km=>km>=GOAL?TB.length-1:TB.findLastIndex(t=>t[1]<=km),gifts=m=>[...m.have,...GH.map((g,k)=>k).filter(k=>GH[k].t!=null&&m.km>0&&towns(m.km)>=GH[k].t)],dogs=m=>fam(m.w)+1,on=(m,d)=>Object.keys(m.wear||{}).filter(k=>m.wear[k]===d).map(Number).sort((a,b)=>(a===5)-(b===5)),
+ // 犬 d の絵（0がいちばん上の親、いちばん後ろが赤ちゃん）。見せる親＝物をつけている親
+ pupOf=(m,d,e)=>pup(d<fam(m.w)?179:m.w%180,e,on(m,d)),oya=m=>{const f=fam(m.w);if(m===S&&pick!=null&&pick<f)return pick;for(let d=f-1;d>=0;d--)if(on(m,d).length)return d;return 0},star=m=>{const f=fam(m.w);return!f||on(m,f).length||!on(m,oya(m)).length?f:oya(m)};
 const setIds=i=>DAILY[i].map((_,j)=>`d${i+1}-${j}`),left=i=>setIds(i).filter(q=>!(q in S.ans)),nextSet=()=>{for(let i=DAILY.length-1;i>=0;i--)if(left(i).length)return i;return-1};
 const quiz=q=>{const m=/^d(\d+)-(\d+)$/.exec(q);return m?DAILY[m[1]-1]?.[m[2]]:STOCK[q.slice(1)]};
 
 // ----- はっちゃん -----
 const say=t=>{$('ft').textContent=t.replaceAll('にぃに',S?S.name:'にぃに')};
 const top=()=>{const w=S?S.w:0;$('kg').hidden=$('pt').hidden=$('rkb').hidden=!S;$('tv').hidden=!S;$('chg').hidden=!S;$('who').textContent=S?`${S.name}の記録：保存ずみ ✓`:'';if(S){$('kg').textContent=size(w);$('pt').textContent='🦴'+S.bone;$('pt').setAttribute('aria-label',`ほねポイント ${S.bone}。ごほうびを見る`)}};
-const dog=e=>{top();const w=S?S.w:0,o=S?on(S):[],k=[e,w,o].join();if(k===form)return;form=k;$('me').innerHTML=fam(w)?`<div class="oya">${pup(179,e===2?0:e)}</div><div class="ko">${pup(w%180,e,o)}</div>`:pup(w,e,o)};
+const dog=e=>{top();const w=S?S.w:0,M=S||{w:0},f=fam(w),k=[e,w,JSON.stringify(M.wear||0),oya(M)].join();if(k===form)return;form=k;$('me').innerHTML=f?`<div class="oya">${pupOf(M,oya(M),e===2?0:e)}</div><div class="ko">${pupOf(M,f,e)}</div>`:pupOf(M,0,e)};
 const hop=()=>{const a=$('a');a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')};
 const show=(title,html)=>{dots.innerHTML=title?`<b>${title}</b>`:'';card.innerHTML=html};
 const go=(v,...a)=>{clearTimeout(tid);view=v;V[v](...a);hop();scrollTo(0,0)};
 const back='<button class="b go wide" data-go="home">問題にもどる</button>';
-const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pup(m.w%180,1,on(m))}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　🛷${m.km}km</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
+const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　🛷${m.km}km</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
 const pic=k=>GH[k].d?`<svg viewBox="-95 -130 190 210" aria-hidden="true">${k===5?'':'<path d="M0 -72C54 -72 82 -40 84 0 84 44 50 70 0 70 -50 70 -84 44 -84 0 -82 -40 -54 -72 0 -72Z" fill="#d5dee9"/>'}${GH[k].d}</svg>`:`<span>${GH[k].i}</span>`;
 
 const V={
@@ -51,7 +53,7 @@ start(){dog(1);say('はっちゃんのこと、教えて！');let o=null;try{o=J
  <p class="ask">持っているものを、ぜんぶ押してね</p><div class="gd">${[4,5,6,7].map(k=>`<button class="b${p.have.includes(k)?' on':''}" data-item="${k}" aria-pressed="${p.have.includes(k)}">${pic(k)}<b>${GH[k].n}</b></button>`).join('')}</div>
  <p class="er" id="er" role="alert"></p><button class="b go wide" data-chk="1">つぎへ</button>${people.length?'<button class="lk" data-go="who">もどる</button>':''}`);
  const l=()=>{$('l-k').textContent=$('i-d').value>1?'赤ちゃんの体重':'体重';$('l-m').textContent=(p.min&&fam(p.min)==$('i-d').value-1?kg(p.min):'2.0')+'〜19.9kg'};l();$('i-d').onchange=l},
-check(){say('これで合ってる？');const w=(plan.dogs-1)*180+plan.g;show('最初の1回だけ',`<p class="grow">これで始めていい？</p>${face({name:plan.name,w,bone:plan.bone,km:0,have:plan.have,head:plan.have.filter(k=>k!==5).at(-1),face:plan.have.includes(5)?5:null})}<p class="er" id="er" role="alert"></p><button class="b go wide" data-begin="${w}">これで始める</button><button class="lk" data-go="start">直す</button>`)},
+check(){say('これで合ってる？');const w=(plan.dogs-1)*180+plan.g;show('最初の1回だけ',`<p class="grow">これで始めていい？</p>${face({name:plan.name,w,bone:plan.bone,km:0,have:plan.have,wear:Object.fromEntries([plan.have.filter(k=>k!==5).sort().at(-1),plan.have.find(k=>k===5)].filter(k=>k).map(k=>[k,plan.dogs-1]))})}<p class="er" id="er" role="alert"></p><button class="b go wide" data-begin="${w}">これで始める</button><button class="lk" data-go="start">直す</button>`)},
 // ----- 問題 -----
 home(){const i=nextSet();if(i<0)return go('end');cur={q:left(i)[0],set:i};go('ask')},
 ask(){const x=quiz(cur.q),i=cur.set;dog(0);say(x.h[1]);dots.innerHTML=i==null?'<b>おかわり</b>':setIds(i).map(q=>`<i class="${q in S.ans?'x':''}"></i>`).join('');
@@ -72,8 +74,8 @@ end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY
  <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button><button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?news().map(e=>TB[e[1]][0]).join('・')+'に着いた！ 見る':'旅の地図（'+S.km+'km）'}</button>${fam(w)?'':`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれるよ</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
  ${Q.map(q=>quiz(q)).map(c=>`<div class="mini">${c.f(true)}<p><b>${c.t}</b></p></div>`).join('')}`},
 // ----- ごほうび -----
-shop(t){dog(1);say(t||(S.bone<3?'もっと当てて、ほねをためよう！':'わーい、なにくれるの？'));const H=gifts(S),o=on(S),b=k=>{const g=GH[k],h=H.includes(k),no=!h&&S.bone<g.p;return`<button class="b" data-g="${k}"${no?' disabled':''}>${pic(k)}<b>${g.n}</b><em>${h?(o.includes(k)?'はずす':'つける'):no?`あと🦴${g.p-S.bone}`:'🦴'+g.p}</em></button>`},L=f=>GH.map((_,k)=>k).filter(k=>!GH[k].s===f&&(GH[k].t==null||H.includes(k))).map(b).join('');
- show('ごほうび',`<p class="grow">ほねポイント 🦴${S.bone}</p><p class="ask">あげる・あそぶ</p><div class="gd">${L(true)}</div><p class="ask">身につける（ずっと使える）</p><div class="gd">${L(false)}</div><p class="n">当たり1つで🦴1。毎日つづけると、ボーナスがふえるよ（最大🦴5）</p>${back}`)},
+shop(t){pick=Math.min(pick??dogs(S)-1,dogs(S)-1);dog(1);say(t||(S.bone<3?'もっと当てて、ほねをためよう！':'わーい、なにくれるの？'));const H=gifts(S),n=dogs(S);const nm=d=>n<2?'はっちゃん':d===n-1?'赤ちゃん':d?`${d+1}番目`:'いちばん上',b=k=>{const g=GH[k],h=H.includes(k),no=!h&&S.bone<g.p;return`<button class="b" data-g="${k}"${no?' disabled':''}>${pic(k)}<b>${g.n}</b><em>${h?(S.wear[k]===pick?'はずす':S.wear[k]!=null?'うつす':'つける'):no?`あと🦴${g.p-S.bone}`:'🦴'+g.p}</em></button>`},L=f=>GH.map((_,k)=>k).filter(k=>!GH[k].s===f&&(GH[k].t==null||H.includes(k))).map(b).join('');
+ show('ごほうび',`<p class="grow">ほねポイント 🦴${S.bone}</p><p class="ask">あげる・あそぶ</p><div class="gd">${L(true)}</div><p class="ask">${n>1?'だれにつける？ 犬をえらんで、物を押してね':'身につける（ずっと使える）'}</p>${n>1?`<div class="gd dg">${Array.from({length:n},(_,d)=>`<button class="b${d===pick?' on':''}" data-dog="${d}" aria-pressed="${d===pick}">${pupOf(S,d,1)}<b>${nm(d)}</b></button>`).join('')}</div>`:''}<div class="gd">${L(false)}</div><p class="n">当たり1つで🦴1。毎日つづけると、ボーナスがふえるよ（最大🦴5）</p>${back}`)},
 // ----- 犬ぞりで日本の旅。那覇に着くと、札幌から次の周 -----
 trip(){const N=news(),lap=S.km/GOAL|0,km=S.km%GOAL,i=towns(km),t=TB[i],n=TB[i+1],r=(km-t[1])/(n[1]-t[1]),x=t[2]+(n[2]-t[2])*r,y=t[3]+(n[3]-t[3])*r,P=A=>'M'+A.map(p=>p.join(' ')).join('L'),W=TB.map(b=>[b[2],b[3]]),D=Math.min(fam(S.w)+1,5),last=N.at(-1);
  const pf=t=>{const p=PREF[t[6]];return p.startsWith(t[0])||t[0]==='札幌'||t[0]==='函館'?'':`（${p}）`},got=new Set(TB.slice(0,i+1).map(b=>b[6]));
@@ -81,7 +83,7 @@ trip(){const N=news(),lap=S.km/GOAL|0,km=S.km%GOAL,i=towns(km),t=TB[i],n=TB[i+1]
  const nm=(b,px,py,up,c)=>{const w=b[0].length*16+10,X=Math.max(4,Math.min(334-w,px-w/2)),Y=up?py-39:py+16;return`<rect x="${X}" y="${Y}" width="${w}" height="23" rx="7" fill="#fff" stroke="${c}" stroke-width="2.5"/>`+T(X+w/2,Y+17,b[0],15,c)},up=y<=n[3];
  dog(1);say(last?(last[1]===TB.length-1?'那覇まで来ちゃった！ にぃに、すごい！':TB[last[1]][5]!=null?`${INU[TB[last[1]][5]][0]}に会えたよ！ なかよし！`:`${TB[last[1]][0]}に着いた！ わーい！`):`つぎは${n[0]}！ はやく行こう！`);
  const box=(k,h,b)=>`<div class="ar">${TB[k][5]!=null?`<i>${inu(TB[k][5])}</i>`:''}<p><b>${h}</b>${b&&TB[k][5]!=null?`<br>${INU[TB[k][5]][0]}と友だちになった！`:''}<br>${TB[k][4]}</p></div>`;
- show('犬ぞりで日本の旅'+(lap?`（${lap+1}周目）`:''),`<div class="team">${Array.from({length:D},(_,k)=>`<i>${k===D-1?pup(S.w%180,1,on(S)):pup(179,1)}</i>`).join('')}<span>🛷</span></div>${N.length?N.slice(-3).map(e=>box(e[1],TB[e[1]][0]+pf(TB[e[1]])+'に着いた！',!e[0])).join(''):box(i,'いま：'+t[0]+pf(t)+(r>0?'の先':''),!lap&&!i)}${last&&last[1]===TB.length-1?`<p class="grow">日本の旅、${last[0]+1}周達成！<br>つぎは、また札幌から！</p>`:''}
+ show('犬ぞりで日本の旅'+(lap?`（${lap+1}周目）`:''),`<div class="team">${Array.from({length:D},(_,k)=>`<i>${pupOf(S,k===D-1?dogs(S)-1:k,1)}</i>`).join('')}<span>🛷</span></div>${N.length?N.slice(-3).map(e=>box(e[1],TB[e[1]][0]+pf(TB[e[1]])+'に着いた！',!e[0])).join(''):box(i,'いま：'+t[0]+pf(t)+(r>0?'の先':''),!lap&&!i)}${last&&last[1]===TB.length-1?`<p class="grow">日本の旅、${last[0]+1}周達成！<br>つぎは、また札幌から！</p>`:''}
  <p class="grow">次の${n[0]}${pf(n)}まで、あと${n[1]-km}km（当たり${Math.ceil((n[1]-km)/step())}つ）</p>
  <svg class="map" viewBox="0 0 338 376" role="img" aria-label="日本地図。いま${t[0]}"><rect width="338" height="376" rx="16" fill="#bfe3f8"/><rect x="238" y="250" width="92" height="88" rx="10" fill="none" stroke="#5b6f88" stroke-width="2" stroke-dasharray="5 4"/>${JP.map((d,k)=>`<path d="${d}" fill="${got.has(k)?'#ffd21f':'#fff'}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`).join('')}<path d="${P([...W.slice(0,i+1),[x,y]])}" fill="none" stroke="#e5321f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${TB.map((b,k)=>k===i+1?dot(b[2],b[3],5,'#4aa3e8',2.5):k<=i?dot(b[2],b[3],2,K,0):'').join('')}${nm(n,n[2],n[3]+(up?-6:6),!up,K)}${nm(t,x,y,up,RD)}<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#e5321f" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="16" text-anchor="middle">🛷</text>${T(16,34,`${km}km`,24,K,'start')}${T(16,56,`ゴールまで ${GOAL-km}km`,14,K,'start')}${T(16,82,`${got.size}／47`,20,RD,'start')}${T(16,100,'都道府県',14,RD,'start')}</svg>
  <p class="ask">友だちになった日本犬</p><div class="fr">${INU.map((d,k)=>{const at=TB.findIndex(b=>b[5]===k),ok=lap||at<=i;return`<div class="${ok?'':'no'}">${ok?inu(k):'<span>？</span>'}<b>${ok?d[0]:TB[at][0]+'で'}</b></div>`}).join('')}</div><p class="n">日本犬は、この6種類。どれも国の天然記念物なんだ。</p><p class="n">当たり1つで${step()}km進むよ。${fam(S.w)?'犬が1ぴきふえると、1kmずつ速くなる。':'赤ちゃんがうまれると、10kmになる！'}きょりは、寄り道の分も入れているよ</p>${back}`);
@@ -114,9 +116,10 @@ const act={
  w:j=>{cur.why=+j;go('ans')},
  r:v=>{once('react',{p_id:me.id,p_q:cur.q,p_re:+v}).catch(()=>{});if(cur.set==null){cur={okawari:1};return go('end')}const L=left(cur.set);if(L.length){cur={q:L[0],set:cur.set};go('ask')}else{fin=cur.set;cur=null;go('end')}},
  x:()=>{const i=stock();if(i==null)return;cur={q:'x'+i,set:null};go('ask')},
+ dog:d=>{pick=+d;const y=scrollY;V.shop('だれにする？');scrollTo(0,y)},
  g:async k=>{k=+k;const g=GH[k],own=gifts(S).includes(k),y=scrollY;let r,t;
-  if(own){const off=on(S).includes(k);r=await mine('wear',{p_face:g.s==='f',p_k:off?null:k});t=off?'ぬいじゃった！':'どう？ かっこいい？'}
-  else{r=await mine('gift',{p_op:Math.random().toString(36).slice(2,12)+Date.now().toString(36),p_k:k});t=g.s?`${g.n}だ！ にあう？ ありがとう！`:g.v[Math.random()*g.v.length|0]}
+  if(own){const off=S.wear[k]===pick;r=await mine('wear',{p_k:k,p_dog:off?null:pick});t=off?'ぬいじゃった！':'どう？ かっこいい？'}
+  else{r=await mine('gift',{p_op:Math.random().toString(36).slice(2,12)+Date.now().toString(36),p_k:k,p_dog:pick});t=g.s?`${g.n}だ！ にあう？ ありがとう！`:g.v[Math.random()*g.v.length|0]}
   if(r.error)return lost(r);S=r;if(r.no)t='あれれ？ もう一回えらんで！';else if(!g.s){const f=$('food');f.textContent=g.i;f.classList.remove('go2');void f.offsetWidth;f.classList.add('go2')}
   go('shop',t);scrollTo(0,y)}
 };
@@ -125,7 +128,7 @@ card.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=Object.
 const tab=v=>()=>run(async()=>{if(view===v)act.go('home');else{if(cur&&cur.r){const c=cur;cur=null;if(c.set!=null&&!left(c.set).length)fin=c.set}go(v)}});
 $('pt').onclick=tab('shop');$('tv').onclick=tab('trip');$('rkb').onclick=tab('rank');
 $('me').onclick=()=>{if(!S||view==='ans')return;const t=$('ft').textContent;dog(1);say(['くすぐったいよー！','にぃに、だっこ！','はっちゃん、おなかすいた！','勉強やだー、あそぼ！'][Math.random()*4|0]);hop();clearTimeout(tid);tid=setTimeout(()=>{dog(view==='ask'?0:1);$('ft').textContent=t},1800)};
-$('chg').onclick=()=>run(async()=>{const r=await call('family',{},false);people=r.list||[];me={t:me.t};remember();cur=fin=plan=null;go('who')});
+$('chg').onclick=()=>run(async()=>{const r=await call('family',{},false);people=r.list||[];me={t:me.t};remember();cur=fin=plan=pick=null;go('who')});
 
 // ----- 始まり -----
 const lost=async r=>{if(r.error==='family')return go('stop','リンクが古いみたい。LINEの新しいリンクから開いてね');me={t:me.t};remember();S=null;await open_()};

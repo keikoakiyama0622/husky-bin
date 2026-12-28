@@ -11,7 +11,7 @@ create table hk.member(
  w int not null check(w>=0),            -- 当たり1回＝1（100g）。180で赤ちゃんがうまれる
  pe int not null default 0, ps int not null default 0, check(ps<=pe),  -- ほねポイント：もらった合計、使った合計
  km int not null default 0, seen int not null default 0,               -- 旅の道のり、旅の画面で見たところ
- have int[] not null default '{}', head int, face int,                 -- 持ちもの、身につけている物
+ have int[] not null default '{}', wear jsonb not null default '{}',   -- 持ちもの、つけている物 {物の番号:犬の番号}。犬は0がいちばん上の親
  sk int not null default 0, sd date,                                   -- れんぞく日数、最後にやりきった日
  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
  unique(family_id,name));
@@ -27,10 +27,14 @@ create function hk.today() returns date language sql stable set search_path='' a
 create function hk.fam(t text) returns bigint language sql stable set search_path='' as $$ select id from hk.family where token_hash=encode(sha256(convert_to(coalesce(t,''),'UTF8')),'hex') $$;
 
 create function hk.state(m bigint) returns jsonb language sql stable set search_path='' as $$
- select jsonb_build_object('id',r.id,'name',r.name,'w',r.w,'bone',r.pe-r.ps,'km',r.km,'seen',r.seen,'have',to_jsonb(r.have),'head',r.head,'face',r.face,
+ select jsonb_build_object('id',r.id,'name',r.name,'w',r.w,'bone',r.pe-r.ps,'km',r.km,'seen',r.seen,'have',to_jsonb(r.have),'wear',r.wear,
   'sk',r.sk,'done',coalesce(r.sd=hk.today(),false),
   'n',(select count(*) from hk.answer a where a.member_id=m and a.day=hk.today() and a.qid like 'x%'),
   'ans',(select coalesce(jsonb_object_agg(a.qid,a.pick),'{}') from hk.answer a where a.member_id=m)) from hk.member r where r.id=m $$;
+
+-- 物 k を犬 dog につける（dog が null なら、はずす）。1つの物は1ぴきだけ。1ぴきにつき、頭に1つと顔に1つ（5＝メガネ）
+create function hk.put(wear jsonb,k int,dog int) returns jsonb language sql immutable set search_path='' as $$
+ select coalesce((select jsonb_object_agg(e.key,e.value) from jsonb_each(wear) e where e.key<>k::text and not (dog is not null and e.value=to_jsonb(dog) and (e.key='5')=(k=5))),'{}')||case when dog is null then '{}' else jsonb_build_object(k::text,dog) end $$;
 
 create function hk.keep() returns trigger language plpgsql set search_path='' as $$
 begin
@@ -45,7 +49,7 @@ create function public.hk_family(p_token text) returns jsonb language plpgsql st
 declare f bigint:=hk.fam(p_token);
 begin
  if f is null then return '{"error":"family"}'; end if;
- return jsonb_build_object('list',(select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'name',m.name,'w',m.w,'bone',m.pe-m.ps,'km',m.km,'have',to_jsonb(m.have),'head',m.head,'face',m.face,
+ return jsonb_build_object('list',(select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'name',m.name,'w',m.w,'bone',m.pe-m.ps,'km',m.km,'have',to_jsonb(m.have),'wear',m.wear,
   'week',(select count(*) from hk.answer a where a.member_id=m.id and a.ok and a.day>=date_trunc('week',hk.today())::date)) order by m.id),'[]') from hk.member m where m.family_id=f));
 end $$;
 
@@ -66,7 +70,7 @@ begin
  perform 1 from hk.family where id=f for update;
  if exists(select 1 from hk.member where family_id=f and name=nm) then return '{"error":"taken"}'; end if;
  if (select count(*) from hk.member where family_id=f)>=20 then return '{"error":"full"}'; end if;
- insert into hk.member(family_id,name,w,pe,have,head,face) values(f,nm,p_w,p_bone,(select coalesce(array_agg(distinct x order by x),'{}') from unnest(p_have) x),(select max(x) from unnest(p_have) x where x in(4,6,7)),(select max(x) from unnest(p_have) x where x=5)) returning id into i;
+ insert into hk.member(family_id,name,w,pe,have,wear) values(f,nm,p_w,p_bone,(select coalesce(array_agg(distinct x order by x),'{}') from unnest(p_have) x),(select coalesce(jsonb_object_agg(k::text,p_w/180),'{}') from (select max(x) k from unnest(p_have) x group by x=5) z)) returning id into i;
  return hk.state(i);
 end $$;
 
@@ -95,7 +99,7 @@ create function public.hk_react(p_token text,p_id bigint,p_q text,p_re int) retu
  update hk.answer set re=p_re where member_id=p_id and qid=p_q and p_re in(0,1) and exists(select 1 from hk.member where id=p_id and family_id=hk.fam(p_token)) $$;
 
 -- ごほうび。p_op＝1回ごとの番号（同じ番号は1回だけ数える）。値段はここで決める
-create function public.hk_gift(p_token text,p_id bigint,p_op text,p_k int) returns jsonb language plpgsql security definer set search_path='' as $$
+create function public.hk_gift(p_token text,p_id bigint,p_op text,p_k int,p_dog int) returns jsonb language plpgsql security definer set search_path='' as $$
 declare f bigint:=hk.fam(p_token); r hk.member; p int:=(array[3,6,12,5,20,30,40,80])[p_k+1];
 begin
  if f is null then return '{"error":"family"}'; end if;
@@ -105,19 +109,19 @@ begin
  if exists(select 1 from hk.gift where op=p_op) then return hk.state(p_id); end if;
  if r.pe-r.ps<p or p_k=any(r.have) then return hk.state(p_id)||'{"no":true}'; end if;
  insert into hk.gift(op,member_id,k) values(p_op,p_id,p_k);
- update hk.member set ps=ps+p,have=case when p_k>3 then have||p_k else have end,head=case when p_k in(4,6,7) then p_k else head end,face=case when p_k=5 then p_k else face end,updated_at=now() where id=p_id;
+ update hk.member set ps=ps+p,have=case when p_k>3 then have||p_k else have end,wear=case when p_k>3 then hk.put(wear,p_k,case when p_dog between 0 and w/180 then p_dog else w/180 end) else wear end,updated_at=now() where id=p_id;
  return hk.state(p_id);
 end $$;
 
--- 身につける・はずす（null）。8〜11は旅のおみやげ
-create function public.hk_wear(p_token text,p_id bigint,p_face boolean,p_k int) returns jsonb language plpgsql security definer set search_path='' as $$
+-- 犬につける・はずす（p_dog が null）。8〜11は旅のおみやげ
+create function public.hk_wear(p_token text,p_id bigint,p_k int,p_dog int) returns jsonb language plpgsql security definer set search_path='' as $$
 declare f bigint:=hk.fam(p_token); r hk.member;
 begin
  if f is null then return '{"error":"family"}'; end if;
  select * into r from hk.member where id=p_id and family_id=f for update;
  if not found then return '{"error":"gone"}'; end if;
- if p_face is null or p_k is not null and ((p_k=5)<>p_face or not coalesce(p_k=any(r.have) or r.km>=(array[390,4020,7800,10000])[p_k-7],false)) then return hk.state(p_id)||'{"no":true}'; end if;
- update hk.member set head=case when p_face then head else p_k end,face=case when p_face then p_k else face end,updated_at=now() where id=p_id;
+ if p_k is null or not coalesce(p_k=any(r.have) or r.km>=(array[390,4020,7800,10000])[p_k-7],false) or p_dog is not null and p_dog not between 0 and r.w/180 then return hk.state(p_id)||'{"no":true}'; end if;
+ update hk.member set wear=hk.put(wear,p_k,p_dog),updated_at=now() where id=p_id;
  return hk.state(p_id);
 end $$;
 
@@ -125,5 +129,5 @@ create function public.hk_seen(p_token text,p_id bigint,p_km int) returns void l
  update hk.member set seen=greatest(seen,least(km,p_km)) where id=p_id and family_id=hk.fam(p_token) $$;
 
 revoke all on all functions in schema hk from public;
-revoke all on function public.hk_family(text),public.hk_me(text,bigint),public.hk_start(text,text,int,int,int[]),public.hk_answer(text,bigint,text,int,boolean,text[]),public.hk_react(text,bigint,text,int),public.hk_gift(text,bigint,text,int),public.hk_wear(text,bigint,boolean,int),public.hk_seen(text,bigint,int) from public,authenticated;
-grant execute on function public.hk_family(text),public.hk_me(text,bigint),public.hk_start(text,text,int,int,int[]),public.hk_answer(text,bigint,text,int,boolean,text[]),public.hk_react(text,bigint,text,int),public.hk_gift(text,bigint,text,int),public.hk_wear(text,bigint,boolean,int),public.hk_seen(text,bigint,int) to anon;
+revoke all on function public.hk_family(text),public.hk_me(text,bigint),public.hk_start(text,text,int,int,int[]),public.hk_answer(text,bigint,text,int,boolean,text[]),public.hk_react(text,bigint,text,int),public.hk_gift(text,bigint,text,int,int),public.hk_wear(text,bigint,int,int),public.hk_seen(text,bigint,int) from public,authenticated;
+grant execute on function public.hk_family(text),public.hk_me(text,bigint),public.hk_start(text,text,int,int,int[]),public.hk_answer(text,bigint,text,int,boolean,text[]),public.hk_react(text,bigint,text,int),public.hk_gift(text,bigint,text,int,int),public.hk_wear(text,bigint,int,int),public.hk_seen(text,bigint,int) to anon;
