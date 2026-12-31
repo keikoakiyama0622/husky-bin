@@ -20,7 +20,7 @@ const mine=(f,b)=>call(f,{p_id:me.id,...b});
 // ----- 今の状態 -----
 let S=null,view='',cur=null,fin=null,busy=false,form='',tid=0,plan=null,people=[],pick=null;
 const fam=w=>w/180|0,kg=w=>(2+w%180/10).toFixed(1),size=w=>(fam(w)?`家族${fam(w)+1}ひき `:'')+kg(w)+'kg',step=()=>fam(S.w)?9+fam(S.w):5;
-const towns=km=>km>=GOAL?TB.length-1:TB.findLastIndex(t=>t[1]<=km),gifts=m=>[...m.have,...GH.map((g,k)=>k).filter(k=>GH[k].t!=null&&m.km>0&&towns(m.km)>=GH[k].t)],dogs=m=>fam(m.w)+1,on=(m,d)=>Object.keys(m.wear||{}).filter(k=>m.wear[k]===d).map(Number).sort((a,b)=>(a===5)-(b===5)),
+const towns=km=>km>=GOAL?TB.length-1:TB.findLastIndex(t=>t[1]<=km),gifts=m=>[...m.have,...GH.map((g,k)=>k).filter(k=>GH[k].t!=null&&m.km>0&&towns(m.km)>=GH[k].t)],dogs=m=>fam(m.w)+1,on=(m,d)=>Object.keys(m.wear||{}).filter(k=>m.wear[k]===d).map(Number).filter(k=>GH[k]).sort((a,b)=>'nhf'.indexOf(GH[a].s)-'nhf'.indexOf(GH[b].s)),
  // 犬 d の絵（0がいちばん上の親、いちばん後ろが赤ちゃん）。見せる親＝物をつけている親
  pupOf=(m,d,e)=>pup(d<fam(m.w)?179:m.w%180,e,on(m,d)),oya=m=>{const f=fam(m.w);if(m===S&&pick!=null&&pick<f)return pick;for(let d=f-1;d>=0;d--)if(on(m,d).length)return d;return 0},star=m=>{const f=fam(m.w);return!f||on(m,f).length||!on(m,oya(m)).length?f:oya(m)};
 const setIds=i=>DAILY[i].map((_,j)=>`d${i+1}-${j}`),left=i=>setIds(i).filter(q=>!(q in S.ans)),nextSet=()=>{for(let i=DAILY.length-1;i>=0;i--)if(left(i).length)return i;return-1};
@@ -35,7 +35,7 @@ const show=(title,html)=>{dots.innerHTML=title?`<b>${title}</b>`:'';card.innerHT
 const go=(v,...a)=>{clearTimeout(tid);view=v;V[v](...a);hop();scrollTo(0,0)};
 const back='<button class="b go wide" data-go="home">問題にもどる</button>';
 const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　🛷${m.km}km</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
-const pic=k=>GH[k].d?`<svg viewBox="-95 -130 190 210" aria-hidden="true">${k===5?'':'<path d="M0 -72C54 -72 82 -40 84 0 84 44 50 70 0 70 -50 70 -84 44 -84 0 -82 -40 -54 -72 0 -72Z" fill="#d5dee9"/>'}${GH[k].d}</svg>`:`<span>${GH[k].i}</span>`;
+const pic=k=>GH[k].d?`<svg viewBox="-95 ${GH[k].s==='n'?-50:-138} 190 215" aria-hidden="true">${GH[k].s==='f'?'':'<path d="M0 -72C54 -72 82 -40 84 0 84 44 50 70 0 70 -50 70 -84 44 -84 0 -82 -40 -54 -72 0 -72Z" fill="#d5dee9"/>'}${GH[k].d}</svg>`:`<span>${GH[k].i}</span>`;
 
 const V={
 // ----- 名前を選ぶ -----
@@ -74,8 +74,8 @@ end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY
  <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button><button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?news().map(e=>TB[e[1]][0]).join('・')+'に着いた！ 見る':'旅の地図（'+S.km+'km）'}</button>${fam(w)?'':`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれるよ</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
  ${Q.map(q=>quiz(q)).map(c=>`<div class="mini">${c.f(true)}<p><b>${c.t}</b></p></div>`).join('')}`},
 // ----- ごほうび -----
-shop(t){pick=Math.min(pick??dogs(S)-1,dogs(S)-1);dog(1);say(t||(S.bone<3?'もっと当てて、ほねをためよう！':'わーい、なにくれるの？'));const H=gifts(S),n=dogs(S);const nm=d=>n<2?'はっちゃん':d===n-1?'赤ちゃん':d?`${d+1}番目`:'いちばん上',b=k=>{const g=GH[k],h=H.includes(k),no=!h&&S.bone<g.p;return`<button class="b" data-g="${k}"${no?' disabled':''}>${pic(k)}<b>${g.n}</b><em>${h?(S.wear[k]===pick?'はずす':S.wear[k]!=null?'うつす':'つける'):no?`あと🦴${g.p-S.bone}`:'🦴'+g.p}</em></button>`},L=f=>GH.map((_,k)=>k).filter(k=>!GH[k].s===f&&(GH[k].t==null||H.includes(k))).map(b).join('');
- show('ごほうび',`<p class="grow">ほねポイント 🦴${S.bone}</p><p class="ask">あげる・あそぶ</p><div class="gd">${L(true)}</div><p class="ask">${n>1?'だれにつける？ 犬をえらんで、物を押してね':'身につける（ずっと使える）'}</p>${n>1?`<div class="gd dg">${Array.from({length:n},(_,d)=>`<button class="b${d===pick?' on':''}" data-dog="${d}" aria-pressed="${d===pick}">${pupOf(S,d,1)}<b>${nm(d)}</b></button>`).join('')}</div>`:''}<div class="gd">${L(false)}</div><p class="n">当たり1つで🦴1。毎日つづけると、ボーナスがふえるよ（最大🦴5）</p>${back}`)},
+shop(t){pick=Math.min(pick??dogs(S)-1,dogs(S)-1);dog(1);say(t||(S.bone<3?'もっと当てて、ほねをためよう！':'わーい、なにくれるの？'));const H=gifts(S),n=dogs(S);const nm=d=>n<2?'はっちゃん':d===n-1?'赤ちゃん':d?`${d+1}番目`:'いちばん上',b=k=>{const g=GH[k],h=H.includes(k),no=!h&&S.bone<g.p;return`<button class="b" data-g="${k}"${no?' disabled':''}>${pic(k)}<b>${g.n}</b><em>${h?(S.wear[k]===pick?'はずす':S.wear[k]!=null?'うつす':'つける'):no?`あと🦴${g.p-S.bone}`:'🦴'+g.p}</em></button>`},L=f=>GH.map((_,k)=>k).filter(k=>!GH[k].s===f&&(GH[k].t==null||H.includes(k))).sort((x,y)=>f?0:(GH[x].p||999)-(GH[y].p||999)).map(b).join('');
+ show('ごほうび',`<p class="grow">ほねポイント 🦴${S.bone}</p><p class="ask">あげる・あそぶ</p><div class="gd">${L(true)}</div><p class="ask">${n>1?'だれにつける？ 犬をえらんで、物を押してね':'身につける（ずっと使える）'}</p>${n>1?`<div class="gd dg">${Array.from({length:n},(_,d)=>`<button class="b${d===pick?' on':''}" data-dog="${d}" aria-pressed="${d===pick}">${pupOf(S,d,1)}<b>${nm(d)}</b></button>`).join('')}</div>`:''}<div class="gd">${L(false)}</div><p class="n">1ぴきに、頭・顔・首で1つずつ、いっしょにつけられるよ</p><p class="n">当たり1つで🦴1。毎日つづけると、ボーナスがふえるよ（最大🦴5）</p>${back}`)},
 // ----- 犬ぞりで日本の旅。那覇に着くと、札幌から次の周 -----
 trip(){const N=news(),lap=S.km/GOAL|0,km=S.km%GOAL,i=towns(km),t=TB[i],n=TB[i+1],r=(km-t[1])/(n[1]-t[1]),x=t[2]+(n[2]-t[2])*r,y=t[3]+(n[3]-t[3])*r,P=A=>'M'+A.map(p=>p.join(' ')).join('L'),W=TB.map(b=>[b[2],b[3]]),D=Math.min(fam(S.w)+1,5),last=N.at(-1);
  const pf=t=>{const p=PREF[t[6]];return p.startsWith(t[0])||t[0]==='札幌'||t[0]==='函館'?'':`（${p}）`},got=new Set(TB.slice(0,i+1).map(b=>b[6]));

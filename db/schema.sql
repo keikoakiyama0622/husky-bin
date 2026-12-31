@@ -32,9 +32,11 @@ create function hk.state(m bigint) returns jsonb language sql stable set search_
   'n',(select count(*) from hk.answer a where a.member_id=m and a.day=hk.today() and a.qid like 'x%'),
   'ans',(select coalesce(jsonb_object_agg(a.qid,a.pick),'{}') from hk.answer a where a.member_id=m)) from hk.member r where r.id=m $$;
 
--- 物 k を犬 dog につける（dog が null なら、はずす）。1つの物は1ぴきだけ。1ぴきにつき、頭に1つと顔に1つ（5＝メガネ）
+-- 物 k を犬 dog につける（dog が null なら、はずす）。1つの物は1ぴきだけ。1ぴきにつき、頭・顔・首に1つずつ
+-- つける所：f 顔、n 首、h 頭（art.js の GH の s と同じにする）
+create function hk.slot(k int) returns text language sql immutable set search_path='' as $$ select case when k in (5,15,19) then 'f' when k in (13,14,21) then 'n' else 'h' end $$;
 create function hk.put(wear jsonb,k int,dog int) returns jsonb language sql immutable set search_path='' as $$
- select coalesce((select jsonb_object_agg(e.key,e.value) from jsonb_each(wear) e where e.key<>k::text and not (dog is not null and e.value=to_jsonb(dog) and (e.key='5')=(k=5))),'{}')||case when dog is null then '{}' else jsonb_build_object(k::text,dog) end $$;
+ select coalesce((select jsonb_object_agg(e.key,e.value) from jsonb_each(wear) e where e.key<>k::text and not (dog is not null and e.value=to_jsonb(dog) and hk.slot(e.key::int)=hk.slot(k))),'{}')||case when dog is null then '{}' else jsonb_build_object(k::text,dog) end $$;
 
 create function hk.keep() returns trigger language plpgsql set search_path='' as $$
 begin
@@ -100,7 +102,7 @@ create function public.hk_react(p_token text,p_id bigint,p_q text,p_re int) retu
 
 -- ごほうび。p_op＝1回ごとの番号（同じ番号は1回だけ数える）。値段はここで決める
 create function public.hk_gift(p_token text,p_id bigint,p_op text,p_k int,p_dog int) returns jsonb language plpgsql security definer set search_path='' as $$
-declare f bigint:=hk.fam(p_token); r hk.member; p int:=(array[3,6,12,5,20,30,40,80])[p_k+1];
+declare f bigint:=hk.fam(p_token); r hk.member; p int:=(array[3,6,12,5,20,30,40,80,null,null,null,null,25,30,35,45,50,60,70,90,120,150,200,300])[p_k+1];
 begin
  if f is null then return '{"error":"family"}'; end if;
  if p is null or p_op is null or length(p_op) not between 8 and 40 then return '{"error":"input"}'; end if;
