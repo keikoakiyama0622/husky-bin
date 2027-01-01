@@ -69,21 +69,21 @@ start(){dog(1);say('はっちゃんのこと、教えて！');let o=null;try{o=J
 check(){say('これで合ってる？');const w=(plan.dogs-1)*180+plan.g;show('最初の1回だけ',`<p class="grow">これで始めていい？</p>${face({name:plan.name,w,bone:plan.bone,km:0,have:plan.have,wear:Object.fromEntries([plan.have.filter(k=>k!==5).sort().at(-1),plan.have.find(k=>k===5)].filter(k=>k).map(k=>[k,plan.dogs-1]))})}<p class="er" id="er" role="alert"></p><button class="b go wide" data-begin="${w}">これで始める</button><button class="lk" data-go="start">直す</button>`)},
 // ----- 問題 -----
 home(){const i=nextSet();if(i<0)return go('end');cur={q:left(i)[0],set:i};go('ask')},
-ask(){const x=quiz(cur.q),i=cur.set;dog(0);say(x.h[1]);dots.innerHTML=i==null?'<b>おかわり</b>':setIds(i).map(q=>`<i class="${q in S.ans?'x':''}"></i>`).join('');
- card.innerHTML=`${wind()}<p class="sub">${x.k}</p><p class="q">${x.q}</p><div class="pic">${x.f(false)}</div><p class="ask">はっちゃんは合ってる？ 教えてあげて</p><div class="three">${x.c.map((c,j)=>`<button class="b${j===x.h[0]?' his':''}" data-p="${j}">${c}</button>`).join('')}</div>`},
+ask(){const x=quiz(cur.q),i=cur.set;dog(0);say(x.h[1]);dots.innerHTML=i==null?`<b>${cur.re?'もう1回チャレンジ！':'おかわり'}</b>`:setIds(i).map(q=>`<i class="${q in S.ans?'x':''}"></i>`).join('');
+ card.innerHTML=`${wind()}<p class="sub">${x.k}${cur.re?'（前に、まちがえた問題）':''}</p><p class="q">${x.q}</p><div class="pic">${x.f(false)}</div><p class="ask">はっちゃんは合ってる？ 教えてあげて</p><div class="three">${x.c.map((c,j)=>`<button class="b${j===x.h[0]?' his':''}" data-p="${j}">${c}</button>`).join('')}</div>`},
 // 答えのあと。r＝保存先の返事。聞き返し(d)がある問題は、理由をえらんでから説明を出す
 ans(){const x=quiz(cur.q),{r,why}=cur,p=r.pick,w=x.h[0],ok=p===x.a,wait=x.d&&why==null;
  dog(wait?0:x.d?(why===x.d[2]?1:2):ok||w===x.a?1:2);
- say(wait?x.d[0]:x.d?x.d[why===x.d[2]?3:4]:ok?(w===x.a?'やったー！ にぃにと当たり！':'そっか！ にぃに、ありがとう！'):w===x.a?'えへへ、はっちゃんが当たり！':p===w?'えーっ、いっしょにまちがえた！':'わあ、どっちもちがった！');
+ say(wait?x.d[0]:x.d?x.d[why===x.d[2]?3:4]:ok&&cur.re?'前はまちがえたのに、できた！ すごい！':ok?(w===x.a?'やったー！ にぃにと当たり！':'そっか！ にぃに、ありがとう！'):w===x.a?'えへへ、はっちゃんが当たり！':p===w?'えーっ、いっしょにまちがえた！':'わあ、どっちもちがった！');
  if(cur.set!=null)dots.innerHTML=setIds(cur.set).map(q=>`<i class="${q in S.ans?'x':''}"></i>`).join('');
  card.innerHTML=`<p class="sub">${ok?esc(S.name)+'、当たり！'+(r.gain?`${r.gain>1?' 🌬️2倍！':''} +${r.gain}00g 🦴+${r.gain}${r.step?` 🛷+${r.step}km`:''}`:''):'おしい！'}${r.new?'':'（もう答えた問題）'}</p><p class="q">${x.q}</p><div class="pic">${x.f(true)}</div><h2>${x.t}</h2>`+(wait?`<p class="ask">はっちゃんに教えてあげて</p><div class="why">${x.d[1].map((c,j)=>`<button class="b" data-w="${j}">${c}</button>`).join('')}</div>`:`<p class="e">${x.e}</p>${x.n?`<p class="n">${x.n}</p>`:''}<div class="two"><button class="b go" data-r="1">へぇ！</button><button class="b" data-r="0">知ってた</button></div>`)},
 // ----- 終わりの画面 -----
-end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY.length-1:null),n=rest().length,Q=d==null?[]:setIds(d),hit=Q.filter(q=>S.ans[q]===quiz(q).a),t=hit.filter(q=>quiz(q).h[0]!==quiz(q).a).length,w=S.w,new_=S.km>S.seen;
- dog(1);say(cur?.okawari?(n>0?'おかわり、おいしかった！ もう1つ？':'ぜんぶ食べちゃった！ はっちゃん、びっくり！'):!DAILY.length?'毎日の問題は、朝にとどくよ！':['はっちゃん、今日はもう疲れた。勉強やだ！','もう頭パンパン。はっちゃん、おやつがいい！','こんなにやったよ？ はっちゃん、もうねる！','勉強やだー。にぃに、雪であそぼう！','はっちゃん、えらい？ もう今日はおしまい！'][(d??0)%5]);
+end(){const i=nextSet(),d=fin??(DAILY.length&&!left(DAILY.length-1).length?DAILY.length-1:null),n=rest().length,R=redo().length,Q=d==null?[]:setIds(d),hit=Q.filter(q=>S.ans[q]===quiz(q).a),t=hit.filter(q=>quiz(q).h[0]!==quiz(q).a).length,w=S.w,new_=S.km>S.seen;
+ dog(1);say(cur?.okawari?(n+R>0?'おかわり、おいしかった！ もう1つ？':'ぜんぶ食べちゃった！ はっちゃん、びっくり！'):!DAILY.length?'毎日の問題は、朝にとどくよ！':['はっちゃん、今日はもう疲れた。勉強やだ！','もう頭パンパン。はっちゃん、おやつがいい！','こんなにやったよ？ はっちゃん、もうねる！','勉強やだー。にぃに、雪であそぼう！','はっちゃん、えらい？ もう今日はおしまい！'][(d??0)%5]);
  dots.innerHTML=Q.map(()=>'<i class="x"></i>').join('');
  card.innerHTML=`${wind()}${sent()}<p class="grow">${Q.length?`${Q.length}問中${hit.length}問 当たり！<br>${t?`${esc(S.name)}が${t}つ教えてくれた！<br>`:''}`:''}${fam(w)?(w%180<4?'赤ちゃんがうまれたよ！<br>':'')+'赤ちゃん':'はっちゃん'}は、いま${kg(w)}kg</p>${S.done&&!cur?.okawari&&Q.length?`<p class="ask">${S.sk}日れんぞく！ ボーナス🦴+${Math.min(S.sk,5)}</p>`:''}
  ${i>=0?`<button class="b go wide" data-go="home">まだの${left(i).length}問をやる</button>`:Q.length?'<p class="ask">今日の分は、おしまい。また明日！</p>':''}
- ${n>0?`<button class="b go wide" data-x="1">おかわりする！</button><p class="n mid">科目は、出てからのお楽しみ（あと${n}問）</p>`:'<p class="ask">おかわりは、ぜんぶといたよ！ すごい！<br>新しい問題は、朝にとどくよ</p>'}
+ ${n+R>0?`<button class="b go wide" data-x="1">おかわりする！</button><p class="n mid">科目は、出てからのお楽しみ（あと${n}問${R?`＋もう1回チャレンジ${R}問`:''}）</p>`:'<p class="ask">おかわりは、ぜんぶといたよ！ すごい！<br>新しい問題は、朝にとどくよ</p>'}
  <button class="b wide gb" data-go="shop">🦴${S.bone} はっちゃんに、ごほうび</button><button class="b wide tb" data-go="trip">🛷 ${new_&&news().length?(N=>(N.length>3?'…':'')+N.slice(-3).map(e=>(e[0]?WD:TB)[e[1]][0]).join('・'))(news())+'に着いた！ 見る':S.km>=GOAL?`世界の旅（${nat(wat(S.km))}／196か国）`:'旅の地図（'+S.km+'km）'}</button>${fam(w)?'':`<p class="n mid">あと${180-w}回当たると、赤ちゃんがうまれるよ</p>`}<button class="b wide tb" data-go="rank">🏆 家族ランキング</button>
  ${Q.map(q=>quiz(q)).map(c=>`<div class="mini">${c.f(true)}<p><b>${c.t}</b></p></div>`).join('')}`},
 // ----- ごほうび -----
@@ -137,6 +137,8 @@ const need=d=>{const n=step(),t=S.tw||0;return d<=2*n*t?Math.ceil(d/2/n):t+Math.
 const speed=()=>`<p class="n">当たり1つで${step()}km進むよ。${fam(S.w)?'犬が1ぴきふえると、1kmずつ速くなる。':'赤ちゃんがうまれると、10kmになる！'}きょりは、寄り道の分も入れているよ</p>`;
 const fri=b=>`<div>${anm(b[7])}<b>${ANN[b[7]]}</b></div>`;
 // おかわり：まだの問題から、科目もふくめてランダムに
+// まちがえて3日たった問題（保存先がえらぶ）。おかわりの3回に1回まぜる。新しい問題がない時は、こちらだけ
+const redo=()=>(S.again||[]).filter(quiz);
 const rest=()=>STOCK.map((c,i)=>i).filter(i=>!(`x${i}`in S.ans)),stock=()=>{const A=rest(),k=[...new Set(A.map(i=>STOCK[i].k))],p=L=>L[Math.random()*L.length|0],s=p(k);return A.length?p(A.filter(i=>STOCK[i].k===s)):null};
 
 // ----- 押したとき -----
@@ -157,7 +159,7 @@ const act={
   if(r.error)return lost(r);S=r;cur.r=r;cur.why=null;go('ans')},
  w:j=>{cur.why=+j;go('ans')},
  r:v=>{once('react',{p_id:me.id,p_q:cur.q,p_re:+v}).catch(()=>{});if(cur.set==null){cur={okawari:1};return go('end')}const L=left(cur.set);if(L.length){cur={q:L[0],set:cur.set};go('ask')}else{fin=cur.set;cur=null;go('end')}},
- x:()=>{const i=stock();if(i==null)return;cur={q:'x'+i,set:null};go('ask')},
+ x:()=>{const i=stock(),R=redo();if(R.length&&(i==null||Math.random()<1/3))cur={q:R[0],set:null,re:1};else if(i==null)return;else cur={q:'x'+i,set:null};go('ask')},
  dog:d=>{pick=+d;const y=scrollY;V.shop('だれにする？');scrollTo(0,y)},
  two:k=>V.two(+k),buy:k=>buy(+k,pick,'shop'),y:i=>buy(100+ +i,null,'yard'),
  mv:async v=>{const[k,d]=v.split(',').map(Number),r=await mine('wear',{p_k:k,p_dog:pick,p_from:d});if(r.error)return lost(r);S=r;go('shop',r.no?'あれれ？ もう一回えらんで！':'どう？ かっこいい？')},
@@ -188,6 +190,6 @@ const open_=async()=>{if(!me.t)return go('stop','LINEにとどいた、新しい
 // ページが新しくなっていたら入れかえる（同じ版では1回だけ）
 const fresh=async()=>{try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&v!==VER&&sessionStorage.getItem('v')!==v){sessionStorage.setItem('v',v);location.replace('./?'+v);return true}}catch{}return false};
 // もどってきたら、保存先の今の数字にそろえる。答えを見ている途中と、入力の途中はそのまま
-addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!S||busy||view==='ans')return;run(async()=>{if(await fresh())return;try{const r=await once('me',{p_id:me.id});if(r.error)return lost(r);const same=r.tw===S.tw&&r.w===S.w&&r.bone===S.bone&&JSON.stringify(r.ans)===JSON.stringify(S.ans);S=r;if(same)return;if(view==='ask'&&!(cur.q in S.ans))return top();act.go('home')}catch{}})});
+addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!S||busy||view==='ans')return;run(async()=>{if(await fresh())return;try{const r=await once('me',{p_id:me.id});if(r.error)return lost(r);const same=r.tw===S.tw&&r.w===S.w&&r.bone===S.bone&&JSON.stringify(r.ans)===JSON.stringify(S.ans);S=r;if(same)return;if(view==='ask'&&(!(cur.q in S.ans)||cur.re&&redo().includes(cur.q)))return top();act.go('home')}catch{}})});
 dog(0);say('ちょっとまってね…');run(async()=>{if(!await fresh())await open_()});
 })();
