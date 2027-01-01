@@ -147,3 +147,5 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:900;text-align:center;pa
 .g3{grid-template-columns:repeat(3,1fr)}.g3 svg{width:76px;height:80px}.g3 .on:disabled{opacity:1}
 .tw{display:flex;justify-content:center;gap:12px}.tw svg{width:100px;height:100px;overflow:visible}
 @media(min-width:960px){#yd{right:auto;left:44%;height:44px}#yd svg{height:44px}}
+/* 追い風 */
+.wd{background:#d5ecfb;border:3px solid var(--k);border-radius:12px 5px;padding:5px 10px;margin-bottom:8px;font-size:15px;line-height:1.5;font-weight:900;text-align:center}

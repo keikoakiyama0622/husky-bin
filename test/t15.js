@@ -1,0 +1,9 @@
+// 追い風の画面（数字は作りもの。答えた時の返事も作る）
+const {open,rpc,main,id,eq,T}=require('./lib.js');
+main(async()=>{const s=await rpc('start',{p_name:'か'+id(),p_w:200,p_bone:20,p_have:[]}),base=await rpc('me',{p_id:s.id});eq('本物の返事に入っている',[base.tw,base.noon,base.sent,base.from],[0,0,null,null]);
+const real=await rpc('answer',{p_id:s.id,p_q:'x1',p_pick:0,p_ok:true,p_set:null});eq('追い風なしは1倍',[real.w,real.gain,real.step,real.tw],[201,1,10,0]);
+await Promise.all([['k',{tw:30,from:'ちち'}],['t',{sent:30,ans:{'d1-0':1,'d1-1':1,'d1-2':1,'d1-3':1}}],['n',{noon:12,ans:{'d1-0':1,'d1-1':1,'d1-2':1,'d1-3':1}}]].map(async([n,o])=>{const st={...base,w:700,km:5780,seen:5780,name:'テスト',...o};const p=await open({days:1});const H={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+await p.c.route(/hk_(me|seen|family|answer|react)/,r=>{const u=r.request().url();if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers:H});let b=/family/.test(u)?{list:[{...st,week:3}]}:st;if(/answer/.test(u)){const q=JSON.parse(r.request().postData());b={...st,w:702,km:5804,bone:22,tw:29,ans:{[q.p_q]:q.p_pick},new:true,gain:2,step:24,bonus:0,pick:q.p_pick}}r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify(b)})});
+await p.evaluate(x=>{const m=JSON.parse(localStorage['husky-me']);m.id=x;localStorage['husky-me']=JSON.stringify(m)},s.id);await p.reload();await p.waitForSelector('.wd');console.log(n,await T(p,'.wd'));await p.waitForTimeout(700);await p.screenshot({path:`/tmp/v${n}.png`});
+if(n==='k'){await p.tap('[data-p="1"]');await p.waitForSelector('[data-r]');eq('2倍の表示',await T(p,'.sub'),'テスト、当たり！ 🌬️2倍！ +200g 🦴+2 🛷+24km');await p.waitForTimeout(700);await p.screenshot({path:'/tmp/vk2.png'});await p.tap('#tv');await p.waitForTimeout(500);console.log(await T(p,'.grow'))}
+eq('幅',await p.evaluate(()=>document.documentElement.scrollWidth),390)}))});
