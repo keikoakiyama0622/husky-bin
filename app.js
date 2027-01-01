@@ -30,12 +30,16 @@ const quiz=q=>{const m=/^d(\d+)-(\d+)$/.exec(q);return m?DAILY[m[1]-1]?.[m[2]]:S
 // ----- はっちゃん -----
 const say=t=>{$('ft').textContent=t.replaceAll('にぃに',S?S.name:'にぃに')};
 const top=()=>{const w=S?S.w:0;$('kg').hidden=$('pt').hidden=$('rkb').hidden=!S;$('tv').hidden=!S;$('chg').hidden=!S;$('who').textContent=S?`${S.name}の記録：保存ずみ ✓`:'';if(S){$('kg').textContent=size(w);$('pt').textContent='🦴'+S.bone;$('pt').setAttribute('aria-label',`ほねポイント ${S.bone}。ごほうびを見る`)}};
-const dog=e=>{top();const w=S?S.w:0,M=S||{w:0},f=fam(w),k=[e,w,JSON.stringify(M.wear||0),oya(M)].join();if(k===form)return;form=k;$('me').innerHTML=f?`<div class="oya">${pupOf(M,oya(M),e===2?0:e)}</div><div class="ko">${pupOf(M,f,e)}</div>`:pupOf(M,0,e)};
+const dog=e=>{top();const w=S?S.w:0,M=S||{w:0},f=fam(w),k=[e,w,JSON.stringify(M.wear||0),oya(M)].join();if(k===form)return;form=k;$('me').innerHTML=f>1?crowd(M,e):f?`<div class="oya">${pupOf(M,0,e===2?0:e)}</div><div class="ko">${pupOf(M,1,e)}</div>`:pupOf(M,0,e)};
+// 3びきからは、家族写真のようにならべる（後ろの列から順に。いちばん前の真ん中が赤ちゃん）。全員が入る、いちばん大きい大きさにする
+const crowd=(m,e)=>{const n=dogs(m),H=.4,W=.6;let b={s:0};for(let c=1;c<=n;c++){const R=Math.ceil(n/c),s=Math.min(1.16/(1+(c-1+(R>1&&n%c===0?.5:0))*W),1/(1+(R-1)*H),.8);if(s>b.s)b={s,c,R}}
+ const rows=[];let d=0;for(let i=0;i<b.R;i++){const k=Math.min(b.c,n-d-(b.R-1-i?1:0));rows.push(Array.from({length:k},()=>d++))}const L=rows.at(-1);if(L.length>2)L.splice(L.length>>1,0,L.pop());
+ return rows.map((A,i)=>A.map((q,j)=>{const x=(j-(A.length-1)/2+(i%2&&A.length===b.c&&b.R>1?.5:0)-(n%b.c===0&&b.R>1?.25:0))*W*b.s+.5-b.s/2;return`<div class="cr" style="width:${(b.s*100).toFixed(1)}%;left:${(x*100).toFixed(1)}%;bottom:${((b.R-1-i)*H*b.s*100).toFixed(1)}%">${pupOf(m,q,e===2&&q<n-1?0:e)}</div>`}).join('')).join('')};
 const hop=()=>{const a=$('a');a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')};
 const show=(title,html)=>{dots.innerHTML=title?`<b>${title}</b>`:'';card.innerHTML=html};
 const go=(v,...a)=>{clearTimeout(tid);view=v;V[v](...a);hop();scrollTo(0,0)};
 const back='<button class="b go wide" data-go="home">問題にもどる</button>';
-const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　${m.km>=GOAL?`🌏${WD[wat(m.km)][0]}（${nat(wat(m.km))}か国）`:`🛷${m.km}km`}</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div></div>`;
+const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　${m.km>=GOAL?`🌏${WD[wat(m.km)][0]}（${nat(wat(m.km))}か国）`:`🛷${m.km}km`}</p><p>${gifts(m).length?'持ちもの：'+gifts(m).map(k=>GH[k].n).join('・'):'持ちものは、まだないよ'}</p></div>${fam(m.w)?all(m)+'</div>':''}</div>`;
 const pic=k=>GH[k].d?`<svg viewBox="-95 ${GH[k].s==='n'?-50:-138} 190 215" aria-hidden="true">${GH[k].s==='f'?'':'<path d="M0 -72C54 -72 82 -40 84 0 84 44 50 70 0 70 -50 70 -84 44 -84 0 -82 -40 -54 -72 0 -72Z" fill="#d5dee9"/>'}${GH[k].d}</svg>`:`<span>${GH[k].i}</span>`;
 
 const V={
@@ -116,7 +120,7 @@ async rank(){dog(1);say('だれが1位かな？');show('家族ランキング',`
 // まだ見ていない、着いた所：[0＝日本・1＝世界, 番号]
 const news=()=>[...TB.map((t,i)=>[0,i,t[1]]),...WD.map((t,i)=>[1,i,GOAL+t[1]])].filter(e=>e[1]&&e[2]>S.seen&&e[2]<=S.km);
 const sawTo=k=>{if(k>S.seen){S.seen=k;once('seen',{p_id:me.id,p_km:k}).catch(()=>{})}};
-const team=()=>{const D=Math.min(dogs(S),5);return`<div class="team">${Array.from({length:D},(_,k)=>`<i>${pupOf(S,k===D-1?dogs(S)-1:k,1)}</i>`).join('')}<span>🛷</span></div>`};
+const all=m=>{const n=dogs(m);return`<div class="team${n>12?' t3':n>4?' t2':''}">${Array.from({length:n},(_,k)=>`<i>${pupOf(m,k,1)}</i>`).join('')}`},team=()=>all(S)+'<span>🛷</span></div>';
 const speed=()=>`<p class="n">当たり1つで${step()}km進むよ。${fam(S.w)?'犬が1ぴきふえると、1kmずつ速くなる。':'赤ちゃんがうまれると、10kmになる！'}きょりは、寄り道の分も入れているよ</p>`;
 const fri=b=>`<div>${anm(b[7])}<b>${ANN[b[7]]}</b></div>`;
 // おかわり：まだの問題から、科目もふくめてランダムに

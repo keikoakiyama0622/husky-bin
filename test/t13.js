@@ -1,0 +1,7 @@
+// 家族の数ごとに、全員見えるか
+const {open,eq,main,rpc,id}=require('./lib.js');
+main(async()=>{const s=await rpc('start',{p_name:'か'+id(),p_w:200,p_bone:900,p_have:[4,5]});const base=await rpc('me',{p_id:s.id});
+await Promise.all([2,3,4,5,6,7,8,10,14,25,56].map(async n=>{const st={...base,km:8282,seen:8282,w:(n-1)*180+78,name:'テスト',wear:{4:0,5:n-1}};const p=await open({days:0});const H={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+await p.c.route(/hk_(me|seen|family)/,r=>{if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers:H});r.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify(/family/.test(r.request().url())?{list:[{...st,week:3}]}:st)})});
+await p.evaluate(x=>{const m=JSON.parse(localStorage['husky-me']);m.id=x;localStorage['husky-me']=JSON.stringify(m)},s.id);await p.reload();await p.waitForSelector('#card [data-go="trip"]');await p.waitForTimeout(900);
+eq(n+'ひき 上の絵',await p.locator('#me svg').count(),n);await p.screenshot({path:`/tmp/f${n}a.png`,clip:{x:0,y:0,width:390,height:180}});await p.tap('#tv');await p.waitForTimeout(900);eq(n+'ひき 旅',await p.locator('.team i').count(),n);await p.screenshot({path:`/tmp/f${n}b.png`,clip:{x:0,y:176,width:390,height:300}});await p.tap('#rkb');await p.waitForSelector('.rk');await p.waitForTimeout(900);eq(n+'ひき ランキング',await p.locator('.mc .team i').count(),n);eq('はみ出し',await p.evaluate(()=>document.documentElement.scrollWidth),390);await p.screenshot({path:`/tmp/f${n}c.png`,clip:{x:0,y:350,width:390,height:300}})}))});

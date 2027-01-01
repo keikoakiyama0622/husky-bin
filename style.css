@@ -132,3 +132,8 @@ input{width:120px;height:54px;border:3px solid var(--k);border-radius:12px;backg
 .red{color:#c3240f}
 .fg .flg{display:block;width:72px;height:54px;margin:4px auto}
 details{margin:8px 0}summary{cursor:pointer;font-weight:900;text-align:center;padding:12px;text-decoration:underline}
+/* 家族全員 */
+.cr{position:absolute;aspect-ratio:1}
+.team{flex-wrap:wrap}
+.t2 i{width:54px;height:54px;margin-right:-14px}.t3 i{width:44px;height:44px;margin-right:-6px}
+.mc{flex-wrap:wrap}.mc .team{flex:0 0 100%}.mc .team i{width:50px;height:50px;margin-right:-8px}.mc .t3 i{width:38px;height:38px;margin-right:-5px}
