@@ -1,5 +1,5 @@
 // まちがえた問題の出し直し（画面）。保存先の返事に again を足して試す
-const {open,join,begin,pick,next,T,shot,eq,rpc,main,id}=require('./n1.js');const vm=require('vm'),fs=require('fs');
+const {open,join,begin,pick,next,T,shot,eq,rpc,main,id}=require('./lib.js');const vm=require('vm'),fs=require('fs');
 const c=vm.createContext({});for(const f of['art.js','stock.js'])vm.runInContext(fs.readFileSync('/home/user/husky-bin/'+f,'utf8'),c);const S=vm.runInContext('STOCK',c);
 main(async()=>{const p=await open({days:1});await join(p,'出直'+id(),1,3.4,10);await begin(p);for(let i=0;i<4;i++){await pick(p,0);await next(p)}
  let ag=['x3'],full=false,sent=[];
