@@ -40,7 +40,7 @@ const hop=()=>{const a=$('a');a.classList.remove('hop');void a.offsetWidth;a.cla
 const show=(title,html)=>{dots.innerHTML=title?`<b>${title}</b>`:'';card.innerHTML=html};
 const go=(v,...a)=>{clearTimeout(tid);view=v;V[v](...a);hop();scrollTo(0,0)};
 const back='<button class="b go wide" data-go="home">問題にもどる</button>';
-const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　${m.km>=GOAL?`🌏${WD[wat(m.km)][0]}（${nat(wat(m.km))}か国）`:`🛷${m.km}km`}</p><p>${gifts(m).length?'持ちもの：'+[...new Set(gifts(m))].map(k=>GH[k].n+(num(m,k)>1?'×'+num(m,k):'')).join('・'):'持ちものは、まだないよ'}</p></div>${m.yard?.length?yard(m):fam(m.w)?all(m)+'</div>':''}</div>`;
+const face=m=>`<div class="mc${m.id===me.id?' mine':''}"><i>${pupOf(m,star(m),1)}</i><div><b>${m.top||''}${esc(m.name)}</b><p>${size(m.w)}</p><p>🦴${m.bone}　${m.km>=GOAL?`🌏${WD[wat(m.km)][0]}（${nat(wat(m.km))}か国）`:''}<span class="nb">🛷${m.km}km</span></p><p>${gifts(m).length?'持ちもの：'+[...new Set(gifts(m))].map(k=>GH[k].n+(num(m,k)>1?'×'+num(m,k):'')).join('・'):'持ちものは、まだないよ'}</p></div>${m.yard?.length?yard(m):fam(m.w)?all(m)+'</div>':''}</div>`;
 // 庭の絵に、家族全員をのせる
 const yard=m=>`<div class="yd">${ydMap(m.yard||[])}${all(m)}</div></div>`;
 const nm=d=>{const n=dogs(S);return n<2?'はっちゃん':d===n-1?'赤ちゃん':d?`${d+1}番目`:'いちばん上'};

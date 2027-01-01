@@ -149,3 +149,4 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:900;text-align:center;pa
 @media(min-width:960px){#yd{right:auto;left:44%;height:44px}#yd svg{height:44px}}
 /* 追い風 */
 .wd{background:#d5ecfb;border:3px solid var(--k);border-radius:12px 5px;padding:5px 10px;margin-bottom:8px;font-size:15px;line-height:1.5;font-weight:900;text-align:center}
+.nb{white-space:nowrap}
