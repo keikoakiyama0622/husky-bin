@@ -137,3 +137,13 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:900;text-align:center;pa
 .team{flex-wrap:wrap}
 .t2 i{width:54px;height:54px;margin-right:-14px}.t3 i{width:44px;height:44px;margin-right:-6px}
 .mc{flex-wrap:wrap}.mc .team{flex:0 0 100%}.mc .team i{width:50px;height:50px;margin-right:-8px}.mc .t3 i{width:38px;height:38px;margin-right:-5px}
+/* 庭 */
+#yd{position:absolute;left:41%;right:6px;bottom:0;height:38px;display:flex;justify-content:flex-end;gap:2px;pointer-events:none}
+#yd svg{height:38px;width:36px;overflow:visible}
+.yd{border:3px solid var(--k);border-radius:16px 5px;overflow:hidden;background:#fff;margin:6px 0}
+.yd>svg{display:block;width:100%;height:auto;margin-bottom:-2px}
+.yd .team{padding:4px 8px 8px}
+.mc .yd{flex:0 0 100%}.mc .yd>svg{width:100%}
+.g3{grid-template-columns:repeat(3,1fr)}.g3 svg{width:76px;height:80px}.g3 .on:disabled{opacity:1}
+.tw{display:flex;justify-content:center;gap:12px}.tw svg{width:100px;height:100px;overflow:visible}
+@media(min-width:960px){#yd{right:auto;left:44%;height:44px}#yd svg{height:44px}}
