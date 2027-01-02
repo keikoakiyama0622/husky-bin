@@ -138,7 +138,7 @@ const speed=()=>`<p class="n">当たり1つで${step()}km進むよ。${fam(S.w)?
 const fri=b=>`<div>${anm(b[7])}<b>${ANN[b[7]]}</b></div>`;
 // おかわり：まだの問題から、科目もふくめてランダムに
 // まちがえて3日たった問題（保存先がえらぶ）。おかわりの3回に1回まぜる。新しい問題がない時は、こちらだけ
-const redo=()=>(S.again||[]).filter(quiz);
+const redo=()=>[...S.again||[],...rest().length?[]:S.soon||[]].filter(quiz);
 const rest=()=>STOCK.map((c,i)=>i).filter(i=>!(`x${i}`in S.ans)),stock=()=>{const A=rest(),k=[...new Set(A.map(i=>STOCK[i].k))],p=L=>L[Math.random()*L.length|0],s=p(k);return A.length?p(A.filter(i=>STOCK[i].k===s)):null};
 
 // ----- 押したとき -----
