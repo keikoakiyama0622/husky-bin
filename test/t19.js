@@ -1,0 +1,6 @@
+// 王様のおためし（#king=番号）：登録なしで開けて、保存先に何も送らない
+const {open,pick,next,T,shot,eq,main,U}=require('./lib.js');const vm=require('vm'),fs=require('fs');
+const c=vm.createContext({});for(const f of['art.js','world.js','king.js'])vm.runInContext(fs.readFileSync('/home/user/husky-bin/'+f,'utf8'),c);const Q=vm.runInContext('KQ',c)[1];
+main(async()=>{const p=await open({url:U+'#king=1'});let n=0;p.on('request',r=>{if(/supabase/.test(r.url()))n++});const a=async ok=>{await p.waitForSelector('[data-p]');const t=(await T(p,'.q')).trim(),x=Q.find(q=>q.q===t);await pick(p,ok?x.a:(x.a+1)%3)};
+await p.waitForSelector('[data-p]');eq('算数の王',(await T(p,'.kb b')),'算数の王');await shot(p,'t1');for(const o of[true,false,true,true]){await a(o);if(o)await shot(p,'t2');await next(p)}await p.waitForSelector('[data-again]');eq('勝ち',(await T(p,'#card')).includes('あなたの勝ち'),true);await shot(p,'t3');
+await p.tap('#rkb');await p.waitForTimeout(300);eq('ほかの画面へは行かない',await T(p,'#dots'),'おためし');await p.tap('[data-again]');for(let i=0;i<5;i++){await a(i>2);await next(p)}await p.waitForSelector('[data-again]');eq('負け',(await T(p,'#card')).includes('王様の勝ち'),true);eq('保存先へ送った数',n,0);eq('スマホにも残さない',await p.evaluate(()=>JSON.parse(localStorage['husky-me']||'{}').id??null),null);eq('幅',await p.evaluate(()=>document.documentElement.scrollWidth),390)});
